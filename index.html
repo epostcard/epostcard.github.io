@@ -756,9 +756,75 @@
     const STORAGE_KEY_CUSTOM_TPLS = 'mm_ecard_custom_templates_v1';
     let pendingUploadDraft = { htmlContent: '', htmlFileName: '', thumbDataUrl: '' };
 
+    const pendingHtmlResolvers = {};
+
+    function syncCustomIframeEditMode() {
+      const frame = document.getElementById('custom-html-iframe');
+      if (frame && frame.dataset.selfEditableFrame === 'true' && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage({ type: 'ECARD_SET_EDIT_MODE', editing: state.editorMode === 'edit' }, '*');
+        } catch (_) {}
+      }
+    }
+
+    function captureCustomIframeHtml() {
+      const frame = document.getElementById('custom-html-iframe');
+      if (!frame || frame.dataset.selfEditableFrame !== 'true' || !frame.contentWindow) {
+        return Promise.resolve(state.pageData?.customHtml || null);
+      }
+      try {
+        if (typeof frame.contentWindow.getSelfEditedHTML === 'function') {
+          const baked = frame.contentWindow.getSelfEditedHTML();
+          if (baked) {
+            state.pageData.customHtml = baked;
+            return Promise.resolve(baked);
+          }
+        }
+      } catch (_) {}
+      return new Promise((resolve) => {
+        const reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const timer = setTimeout(() => {
+          delete pendingHtmlResolvers[reqId];
+          resolve(state.pageData?.customHtml || null);
+        }, 1200);
+        pendingHtmlResolvers[reqId] = (html) => {
+          clearTimeout(timer);
+          if (html) state.pageData.customHtml = html;
+          resolve(html || state.pageData?.customHtml || null);
+        };
+        try {
+          frame.contentWindow.postMessage({ type: 'ECARD_GET_EDITED_HTML', requestId: reqId }, '*');
+        } catch (_) {
+          clearTimeout(timer);
+          delete pendingHtmlResolvers[reqId];
+          resolve(state.pageData?.customHtml || null);
+        }
+      });
+    }
+
+    window.addEventListener('message', (ev) => {
+      const msg = ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'ECARD_TEMPLATE_READY') {
+        syncCustomIframeEditMode();
+      } else if (msg.type === 'ECARD_EDITED_HTML_RESULT' && msg.requestId && pendingHtmlResolvers[msg.requestId]) {
+        const fn = pendingHtmlResolvers[msg.requestId];
+        delete pendingHtmlResolvers[msg.requestId];
+        fn(msg.html);
+      }
+    });
+
     function CustomHtmlTemplate(data, template, options = { isPreview: true, isEditing: false }) {
       const isEditing = Boolean(options && options.isEditing);
       const rawHtml = data?.customHtml || template?.customHtml || '<!doctype html><html><body style="font-family:sans-serif;padding:24px;text-align:center;"><h3>Empty HTML Template</h3></body></html>';
+      const isSelfEditable = rawHtml.includes('data-self-editable="true"') || rawHtml.includes('getSelfEditedHTML');
+      if (isSelfEditable) {
+        return `
+          <div class="max-w-[480px] mx-auto bg-white h-[640px] overflow-hidden relative">
+            <iframe id="custom-html-iframe" data-self-editable-frame="true" title="${escapeHtml(template?.name?.[state.lang] || 'Custom Template')}" sandbox="allow-scripts allow-same-origin allow-forms" class="w-full h-full border-0 bg-white" srcdoc="${escapeHtml(rawHtml)}"></iframe>
+          </div>
+        `;
+      }
       if (isEditing) {
         return `
           <div class="max-w-[480px] mx-auto bg-white text-slate-800 p-4 space-y-3">
@@ -2029,7 +2095,16 @@
         state.editorMode = state.editorMode === 'edit' ? 'preview' : 'edit';
         state.openPopover = null;
         if (state.editorMode === 'preview') { state.scrollOpened = false; state.previewUnlocked = false; }
-        renderApp();
+        const selfFrame = document.getElementById('custom-html-iframe');
+        if (selfFrame && selfFrame.dataset.selfEditableFrame === 'true') {
+          syncCustomIframeEditMode();
+          const isEd = state.editorMode === 'edit';
+          btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm ${isEd ? 'bg-slate-900 text-white' : 'bg-sky-600 text-white'}`;
+          btn.innerHTML = `<i data-lucide="${isEd ? 'eye' : 'pencil-line'}" class="w-4 h-4"></i><span>${isEd ? (state.lang === 'mm' ? 'အစမ်းကြည့်မယ်' : 'Preview') : (state.lang === 'mm' ? 'ပြန်ပြင်မယ်' : 'Edit')}</span>`;
+          if (window.lucide) window.lucide.createIcons();
+        } else {
+          renderApp();
+        }
       } else if (action === 'toggle-popover') {
         const pop = btn.dataset.popover;
         state.openPopover = state.openPopover === pop ? null : pop;
@@ -2119,24 +2194,26 @@
       } else if (action === 'submit-slip') {
         const slugVal = slugify(document.getElementById('slip-slug-input')?.value || '');
         const phoneVal = (document.getElementById('slip-phone-input')?.value || '').trim();
-        const record = {
-          id: state.editingLinkId || ('lnk-' + Date.now()),
-          slug: slugVal,
-          phone: phoneVal || '09-000000000',
-          templateId: state.activeTemplateId,
-          status: 'Pending',
-          createdAt: new Date().toISOString(),
-          pageData: deepClone(state.pageData)
-        };
-        const idx = state.myLinks.findIndex((l) => l.id === record.id);
-        if (idx >= 0) state.myLinks[idx] = record;
-        else state.myLinks.unshift(record);
-        persistSavedLinks(); if (window.EcardCloud?.enabled) { window.EcardCloud.savePublishedLink(record).catch(console.warn); }
-        state.editingLinkId = null;
-        closeUtilityModal();
-        state.view = 'my-links';
-        renderApp();
-        showToast(t('slipSuccess'));
+        captureCustomIframeHtml().then(() => {
+          const record = {
+            id: state.editingLinkId || ('lnk-' + Date.now()),
+            slug: slugVal,
+            phone: phoneVal || '09-000000000',
+            templateId: state.activeTemplateId,
+            status: 'Pending',
+            createdAt: new Date().toISOString(),
+            pageData: deepClone(state.pageData)
+          };
+          const idx = state.myLinks.findIndex((l) => l.id === record.id);
+          if (idx >= 0) state.myLinks[idx] = record;
+          else state.myLinks.unshift(record);
+          persistSavedLinks(); if (window.EcardCloud?.enabled) { window.EcardCloud.savePublishedLink(record).catch(console.warn); }
+          state.editingLinkId = null;
+          closeUtilityModal();
+          state.view = 'my-links';
+          renderApp();
+          showToast(t('slipSuccess'));
+        });
       } else if (action === 'filter-link-status') {
         state.linkStatusFilter = btn.dataset.status;
         renderApp();
