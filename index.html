@@ -2304,7 +2304,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, query, where, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, getDocs, getDoc, setDoc, updateDoc, deleteDoc, doc, query, where, orderBy, arrayUnion, arrayRemove, increment, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDpkme2FUH7ZvOKvDxRuzrmGIyz27i3TCA",
@@ -2348,6 +2348,7 @@
     let myLinkRequests = [];
     let myDrafts = [];
     let myNotifications = [];
+    let unsubscribeNotifications = null;
     let templateStatsMap = {};
     let feedbackMap = {}; // { [tplId]: { likes: [], commentCount: 0 } }
     let activeApproveFilter = "pending";
@@ -4207,6 +4208,8 @@
       showToast(ownerViewAsUser ? "Switched to User Mode" : "Switched to Owner Mode", "info");
       if (isOwnerUser) {
         await Promise.all([loadAllLinkRequests(), loadRegisteredUsers()]);
+      } else if (currentUser && currentUser.email) {
+        checkAndShowUnreadNotificationPopup();
       }
     }
 
@@ -4248,6 +4251,11 @@
         headerAvatarEl.classList.add("hidden");
         renderUserAvatarEl(headerAvatarEl, null);
         userEmailEl.textContent = "";
+        if (typeof unsubscribeNotifications === "function") {
+          unsubscribeNotifications();
+          unsubscribeNotifications = null;
+        }
+        myNotifications = [];
         myMessageIds = [];
         udynProfileBadge.classList.add("hidden");
         if (userViewMode === "profile") setUserViewMode("template");
@@ -4261,7 +4269,7 @@
         user ? loadCrushAnswers() : Promise.resolve(),
         user ? loadMyLinkRequests() : Promise.resolve(),
         user ? loadMyDrafts() : Promise.resolve(),
-        user ? loadNotifications(false) : Promise.resolve(),
+        user ? startNotificationsListener() : Promise.resolve(),
         isOwnerUser ? loadAllLinkRequests() : Promise.resolve()
       ]);
       if (user) {
@@ -4698,6 +4706,61 @@
     const notificationsListEl = document.getElementById("notifications-list");
     document.getElementById("close-noti-x").addEventListener("click", () => notificationsModal.classList.remove("open"));
 
+    function checkAndShowUnreadNotificationPopup() {
+      if (isOwnerUser || !currentUser || !currentUser.email) return;
+      if (notiPopupModal.classList.contains("open")) return;
+      const myEmail = currentUser.email.trim().toLowerCase();
+      const seenNotis = getSeenSet("epostcard_seen_notis", myEmail);
+      const unread = myNotifications.find(
+        (n) => (!Array.isArray(n.readBy) || !n.readBy.includes(myEmail)) && !seenNotis.has(n.id)
+      );
+      if (unread) showNotificationPopup(unread);
+    }
+
+    function startNotificationsListener() {
+      if (typeof unsubscribeNotifications === "function") {
+        unsubscribeNotifications();
+        unsubscribeNotifications = null;
+      }
+      if (!currentUser || !currentUser.email) return Promise.resolve();
+      const myEmail = currentUser.email.trim().toLowerCase();
+
+      return new Promise((resolve) => {
+        let resolved = false;
+        unsubscribeNotifications = onSnapshot(collection(db, "notifications"), (snap) => {
+          const list = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            const target = (data.targetEmail || "all").toLowerCase();
+            if (target === "all" || target === myEmail) {
+              list.push({ id: d.id, ...data });
+            }
+          });
+          list.sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : Date.now();
+            const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : Date.now();
+            return tb - ta;
+          });
+
+          myNotifications = list;
+          renderNotificationsList();
+          updateProfileBadgeCount();
+          checkAndShowUnreadNotificationPopup();
+
+          if (!resolved) {
+            resolved = true;
+            resolve();
+          }
+        }, (err) => {
+          console.error("Realtime notifications listener error:", err);
+          if (!resolved) {
+            resolved = true;
+            resolve();
+          }
+        });
+      });
+    }
+
     async function loadNotifications(markRead = false) {
       if (!currentUser || !currentUser.email) return;
       const myEmail = currentUser.email.trim().toLowerCase();
@@ -5015,8 +5078,8 @@
 
       const replyMarkup = {
         inline_keyboard: [[
-          { text: currentLang === "mm" ? "✅ အတည်ပြုမည်" : "✅ Approve", url: approveUrl },
-          { text: currentLang === "mm" ? "❌ ငြင်းပယ်မည်" : "❌ Reject", url: rejectUrl }
+          { text: currentLang === "mm" ? "✅ အတည်ပြုမည်" : "✅ Approve", callback_data: `approve:${slug}` },
+          { text: currentLang === "mm" ? "❌ ငြင်းပယ်မည်" : "❌ Reject", callback_data: `reject:${slug}` }
         ]]
       };
 
@@ -5745,6 +5808,17 @@
                 approvedAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
               });
+              const approveTargetEmail = (req.requesterEmail || req.ownerEmail || "").trim().toLowerCase();
+              if (approveTargetEmail) {
+                await addDoc(collection(db, "notifications"), {
+                  targetEmail: approveTargetEmail,
+                  title: "✅ Link အတည်ပြုပြီးပါပြီ",
+                  message: `"${req.title || slug}" အတွက် သင့် Link အသင့်ဖြစ်ပါပြီ။ My Profile → My Link တွင် ဝင်ရောက်ကူးယူနိုင်ပါပြီ။\n🔗 ${publicUrl}`,
+                  requireAccept: true,
+                  readBy: [],
+                  createdAt: serverTimestamp()
+                }).catch(() => {});
+              }
               showToast("Approved! Link is now live.", "success");
               await Promise.all([loadAllLinkRequests(), loadTemplates()]);
             } catch (err) {
