@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="my" class="notranslate" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#2e080b" />
+  <title>Digital Invitation — E-Card MM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root { --font-myanmar: 'Noto Sans Myanmar', 'Padauk', sans-serif; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: var(--font-myanmar);
+      background: #14080a; color: #fef3c7;
+      line-height: 1.8; letter-spacing: 0px !important;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mm-heading { line-height: 1.55; letter-spacing: 0px !important; }
+    .scroll-roller {
+      background: linear-gradient(180deg, #e7c268 0%, #9b6c1b 45%, #f6df96 68%, #6c460e 100%);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    @keyframes scrollUnroll {
+      0% { opacity: 0; transform: scaleY(0.2) translateY(-16px); }
+      100% { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+    .scroll-unroll-enter { transform-origin: top center; animation: scrollUnroll 0.7s cubic-bezier(0.22,1,0.36,1) forwards; }
+    @keyframes spinDisc { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .disc-spinning { animation: spinDisc 5s linear infinite; }
+    .snap-gallery { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+    .snap-gallery > * { scroll-snap-align: center; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="viewer-root" class="min-h-screen flex items-center justify-center p-6">
+    <div class="text-center space-y-3">
+      <div class="w-10 h-10 border-4 border-amber-300/30 border-t-amber-300 rounded-full animate-spin mx-auto"></div>
+      <p class="text-xs text-amber-100/80">ဖိတ်စာ ဖွင့်နေပါသည်...</p>
+    </div>
+  </div>
+  <div id="toast-root" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getFirestore, doc, getDoc, collection, addDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // Paste the EXACT same Firebase Web App config here as in index.html
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDpkme2FUH7ZvOKvDxRuzrmGIyz27i3TCA",
+      authDomain: "epost-3e02b.firebaseapp.com",
+      projectId: "epost-3e02b",
+      storageBucket: "epost-3e02b.firebasestorage.app",
+      messagingSenderId: "872562702004",
+      appId: "1:872562702004:web:1eda44c240b44b64d689e1",
+      measurementId: "G-M044TNEF17"
+    };
+
+    const THEMES = {
+      lacquer: { bg: '#4b0f14', surface: '#2e080b', gold: '#e8c468' },
+      ebony: { bg: '#191412', surface: '#110d0b', gold: '#f0cf7b' },
+      jade: { bg: '#10352a', surface: '#0a221b', gold: '#e8c973' },
+      indigo: { bg: '#172042', surface: '#0e142b', gold: '#ecc972' }
+    };
+
+    const root = document.getElementById('viewer-root');
+    const slug = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] || '';
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function toast(msg) {
+      const tr = document.getElementById('toast-root');
+      tr.innerHTML = `<div class="px-4 py-2 rounded-full bg-slate-900/95 text-white text-xs shadow-xl">${esc(msg)}</div>`;
+      setTimeout(() => { tr.innerHTML = ''; }, 2400);
+    }
+
+    let db = null;
+    if (FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+    }
+
+    async function loadCardRecord(targetSlug) {
+      if (!targetSlug) return null;
+      // 1. Try Firestore first
+      if (db) {
+        const snap = await getDoc(doc(db, 'published_links', targetSlug));
+        if (snap.exists()) return snap.data();
+      }
+      // 2. Fallback to same-browser localStorage (useful for local preview/testing)
+      try {
+        const local = JSON.parse(localStorage.getItem('mm_ecard_published_links_v1') || '[]');
+        const found = local.find((x) => x.slug === targetSlug);
+        if (found) return found;
+      } catch (e) {}
+      return null;
+    }
+
+    function renderNotFound(reason) {
+      root.innerHTML = `
+        <div class="max-w-sm w-full rounded-3xl p-6 bg-white/10 border border-amber-200/20 text-center space-y-4">
+          <h2 class="text-base font-bold text-amber-200 mm-heading">Link မတွေ့ပါ</h2>
+          <p class="text-xs text-amber-100/75">${esc(reason || 'သင်ဖွင့်လိုက်သော ဖိတ်စာ Link သည် မရှိတော့ပါ သို့မဟုတ် စာလုံးပေါင်းမှားနေနိုင်ပါသည်။')}</p>
+          <div class="flex gap-2 justify-center">
+            <button id="retry-btn" type="button" class="px-4 py-2 rounded-xl bg-white/15 text-xs font-semibold">ပြန်ကြိုးစားမယ်</button>
+            <a href="/" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">ပင်မစာမျက်နှာသို့</a>
+          </div>
+        </div>
+      `;
+      document.getElementById('retry-btn')?.addEventListener('click', boot);
+    }
+
+    function renderCustomHtml(htmlStr, title) {
+      document.title = title || 'E-Card MM';
+      root.className = 'w-full h-screen m-0 p-0';
+      root.innerHTML = `<iframe title="${esc(title)}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" class="w-full h-full border-0 bg-white"></iframe>`;
+      root.querySelector('iframe').srcdoc = htmlStr;
+    }
+
+    function renderWeddingScroll(record) {
+      const data = record.pageData || {};
+      const theme = THEMES[data.themeId] || THEMES.lacquer;
+      document.title = data.title || 'Wedding Invitation';
+      document.body.style.backgroundColor = theme.bg;
+      root.className = 'min-h-screen w-full';
+
+      let opened = false;
+      let unlocked = !(data.lock && data.lock.enabled);
+      let musicPlaying = false;
+      let audioCtx = null, musicTimer = null;
+
+      function toggleMusic() {
+        if (musicPlaying) {
+          clearInterval(musicTimer); musicPlaying = false;
+          document.querySelector('[data-disc]')?.classList.remove('disc-spinning');
+          return;
+        }
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+        let i = 0;
+        const play = () => {
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(notes[i++ % notes.length], audioCtx.currentTime);
+          g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.05, audioCtx.currentTime + 0.08);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.0);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + 1.05);
+        };
+        musicPlaying = true; play();
+        musicTimer = setInterval(play, 950);
+        document.querySelector('[data-disc]')?.classList.add('disc-spinning');
+      }
+
+      function draw() {
+        if (!opened) {
+          root.innerHTML = `
+            <div class="max-w-[480px] mx-auto min-h-screen flex flex-col items-center justify-center p-5 text-center">
+              <div class="w-full max-w-[290px] h-5 rounded-full scroll-roller mb-3"></div>
+              <div class="w-full max-w-[270px] rounded-2xl p-5 border shadow-2xl space-y-3" style="background:${theme.surface}; border-color:${theme.gold}70;">
+                ${data.title ? `<p class="text-xs font-semibold" style="color:${theme.gold}">${esc(data.title)}</p>` : ''}
+                <div>
+                  ${data.groomName ? `<h2 class="text-lg font-bold mm-heading">${esc(data.groomName)}</h2>` : ''}
+                  ${(data.groomName && data.brideName) ? `<p class="text-xs opacity-75">&amp;</p>` : ''}
+                  ${data.brideName ? `<h2 class="text-lg font-bold mm-heading">${esc(data.brideName)}</h2>` : ''}
+                </div>
+                ${!unlocked ? `
+                  <div class="pt-2 border-t space-y-2" style="border-color:${theme.gold}30;">
+                    <p class="text-xs">${esc(data.lock?.question || '')}</p>
+                    <input id="v-lock-inp" type="text" placeholder="အဖြေရိုက်ထည့်ပါ..." class="w-full px-3 py-2 rounded-xl bg-black/35 border text-center text-xs text-amber-50" />
+                    <button id="v-unlock-btn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background:${theme.gold}; color:#1f1104;">သော့ဖွင့်ပြီး စာလိပ်ဖြန့်မယ်</button>
+                  </div>
+                ` : `
+                  <button id="v-open-btn" type="button" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background:${theme.gold}; color:#1f1104;">${esc(data.openingLabel || 'ရွှေစာလိပ် ဖြန့်ဖတ်ရန် နှိပ်ပါ')}</button>
+                `}
+              </div>
+              <div class="w-full max-w-[290px] h-5 rounded-full scroll-roller mt-3"></div>
+            </div>
+          `;
+          document.getElementById('v-open-btn')?.addEventListener('click', () => { opened = true; draw(); });
+          document.getElementById('v-unlock-btn')?.addEventListener('click', () => {
+            const val = (document.getElementById('v-lock-inp')?.value || '').trim().toLowerCase();
+            const exp = (data.lock?.answer || '').trim().toLowerCase();
+            if (!exp || val === exp) { unlocked = true; opened = true; draw(); }
+            else toast('အဖြေမမှန်သေးပါ — ထပ်စမ်းကြည့်ပါ');
+          });
+          return;
+        }
+
+        const photos = Array.isArray(data.photos) ? data.photos : [];
+        const schedule = Array.isArray(data.schedule) ? data.schedule : [];
+        const kbz = data.payment?.kbzpay;
+        const wave = data.payment?.wavepay;
+
+        root.innerHTML = `
+          <div class="max-w-[480px] mx-auto px-4 py-4 space-y-4 scroll-unroll-enter">
+            ${data.music?.enabled ? `
+              <div class="flex justify-end">
+                <button id="v-music-btn" type="button" class="px-3 py-1 rounded-full bg-black/50 border text-xs flex items-center gap-1.5" style="border-color:${theme.gold}65; color:${theme.gold};">
+                  <span data-disc class="inline-flex ${musicPlaying ? 'disc-spinning' : ''}"><i data-lucide="disc-3" class="w-3.5 h-3.5"></i></span>
+                  <span>${esc(data.music.customName || data.music.preset || 'Music')}</span>
+                </button>
+              </div>
+            ` : ''}
+
+            <div class="w-full h-4 rounded-full scroll-roller"></div>
+
+            <section class="rounded-2xl p-5 text-center border space-y-2.5" style="background:${theme.surface}; border-color:${theme.gold}60;">
+              ${data.title ? `<p class="text-xs font-semibold" style="color:${theme.gold}">${esc(data.title)}</p>` : ''}
+              ${data.parentsLine ? `<p class="text-[11px] opacity-80">${esc(data.parentsLine)}</p>` : ''}
+              <div class="py-2 border-y" style="border-color:${theme.gold}30;">
+                ${data.groomName ? `<h1 class="text-xl font-bold mm-heading">${esc(data.groomName)}</h1>` : ''}
+                ${(data.groomName && data.brideName) ? `<p class="text-xs" style="color:${theme.gold}">&amp;</p>` : ''}
+                ${data.brideName ? `<h1 class="text-xl font-bold mm-heading">${esc(data.brideName)}</h1>` : ''}
+              </div>
+              ${data.message ? `<p class="text-xs opacity-90 whitespace-pre-line">${esc(data.message)}</p>` : ''}
+            </section>
+
+            ${(data.venueName || data.venueAddress || data.mapUrl) ? `
+              <section class="rounded-2xl p-4 border space-y-2" style="background:${theme.surface}; border-color:${theme.gold}45;">
+                ${data.venueName ? `<h3 class="text-xs font-bold">${esc(data.venueName)}</h3>` : ''}
+                ${data.venueAddress ? `<p class="text-[11px] opacity-75">${esc(data.venueAddress)}</p>` : ''}
+                ${data.mapUrl ? `<a href="${esc(data.mapUrl)}" target="_blank" rel="noopener noreferrer" class="block text-center py-2 rounded-xl text-xs font-bold" style="background:${theme.gold}; color:#1f1104;">Google Map တွင်ကြည့်မယ်</a>` : ''}
+              </section>
+            ` : ''}
+
+            ${schedule.length ? `
+              <section class="rounded-2xl p-4 border space-y-2.5" style="background:${theme.surface}; border-color:${theme.gold}45;">
+                ${schedule.map((s) => `<div class="text-xs"><strong style="color:${theme.gold}">${esc(s.time)}</strong> — ${esc(s.title)}${s.location ? `<div class="text-[11px] opacity-70">${esc(s.location)}</div>` : ''}</div>`).join('')}
+              </section>
+            ` : ''}
+
+            ${photos.length ? `
+              <section class="rounded-2xl p-4 border" style="background:${theme.surface}; border-color:${theme.gold}45;">
+                <div class="flex gap-2.5 overflow-x-auto snap-gallery pb-1">
+                  ${photos.map((p) => `<div class="w-48 shrink-0 rounded-xl overflow-hidden border" style="border-color:${theme.gold}40;"><img src="${esc(p.url)}" alt="" class="w-full h-36 object-cover" />${p.caption ? `<p class="text-[10px] px-2 py-1 truncate">${esc(p.caption)}</p>` : ''}</div>`).join('')}
+                </div>
+              </section>
+            ` : ''}
+
+            ${((kbz && kbz.enabled) || (wave && wave.enabled)) ? `
+              <section class="rounded-2xl p-4 border space-y-2" style="background:${theme.surface}; border-color:${theme.gold}45;">
+                ${[['KBZPay', kbz], ['WavePay', wave]].map(([lbl, acc]) => acc?.enabled ? `
+                  <div class="p-3 rounded-xl bg-black/30 flex items-center justify-between gap-2">
+                    <div class="text-xs"><strong>${lbl}</strong><div>${esc(acc.name)}</div><div class="font-mono opacity-80">${esc(acc.phone)}</div></div>
+                    <button type="button" data-copy="${esc(acc.phone)}" class="px-3 py-1.5 rounded-lg bg-white/15 text-[11px] font-semibold">Copy</button>
+                  </div>
+                ` : '').join('')}
+              </section>
+            ` : ''}
+
+            ${data.rsvp?.enabled ? `
+              <section class="rounded-2xl p-4 border space-y-2" style="background:${theme.surface}; border-color:${theme.gold}45;">
+                <form id="v-rsvp-form" class="space-y-2">
+                  <input name="name" required placeholder="ဧည့်သည်အမည်" class="w-full px-3 py-2 rounded-xl bg-black/35 border text-xs" />
+                  <textarea name="wish" rows="2" placeholder="မင်္ဂလာဆုတောင်းစကား..." class="w-full px-3 py-2 rounded-xl bg-black/35 border text-xs"></textarea>
+                  <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold" style="background:${theme.gold}; color:#1f1104;">${esc(data.rsvp.buttonLabel || 'တက်ရောက်မည်')}</button>
+                </form>
+              </section>
+            ` : ''}
+
+            <div class="w-full h-4 rounded-full scroll-roller"></div>
+          </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+        document.getElementById('v-music-btn')?.addEventListener('click', toggleMusic);
+        root.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => {
+          navigator.clipboard?.writeText(b.dataset.copy).catch(() => {});
+          toast(b.dataset.copy + ' ကူးယူပြီးပါပြီ!');
+        }));
+        document.getElementById('v-rsvp-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          if (db) {
+            try {
+              await addDoc(collection(db, 'published_links', slug, 'rsvps'), {
+                name: String(fd.get('name') || ''),
+                wish: String(fd.get('wish') || ''),
+                createdAt: new Date().toISOString()
+              });
+            } catch (err) { console.warn(err); }
+          }
+          e.target.reset();
+          toast('တက်ရောက်မှု အတည်ပြုပြီးပါပြီ!');
+        });
+      }
+      draw();
+    }
+
+    async function boot() {
+      try {
+        const record = await loadCardRecord(slug);
+        if (!record) { renderNotFound(); return; }
+        if (record.pageData?.customHtml) {
+          renderCustomHtml(record.pageData.customHtml, record.pageData.title || slug);
+        } else {
+          renderWeddingScroll(record);
+        }
+      } catch (err) {
+        renderNotFound('အင်တာနက် ချိတ်ဆက်မှု နှေးနေပါသည်။ ပြန်ကြိုးစားကြည့်ပါ။');
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>
