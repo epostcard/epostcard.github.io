@@ -1701,7 +1701,7 @@
               </div>
               <div class="field">
                 <label for="tg-bot-proxy">Bot API Proxy URL (Optional)</label>
-                <input type="text" id="tg-bot-proxy" placeholder="https://api.telegram.org" />
+                <input type="text" id="tg-bot-proxy" placeholder="https://still-dawn-e088.giftweb6.workers.dev" />
               </div>
             </div>
             <div class="upload-actions-row">
@@ -2367,7 +2367,8 @@
     let ownerTelegramUrl = "";
     let tgBotToken = "";
     let tgChatId = "";
-    let tgBotProxy = "https://api.telegram.org";
+    const DEFAULT_TG_BOT_PROXY = "https://still-dawn-e088.giftweb6.workers.dev";
+    let tgBotProxy = DEFAULT_TG_BOT_PROXY;
     let currentSiteLogo = "";
     let currentSiteName = "EPOSTCARDMM";
     const DEFAULT_PRIVACY_POLICY = "1. Account & Gmail: We collect your Gmail address and display name only to manage your templates, drafts, link requests, and card replies.\n2. Payment Receipts: Uploaded payment screenshots are used strictly to verify your link request and are visible only to the Owner.\n3. User Content: You are responsible for the text, images, and audio you upload or share via generated links.";
@@ -5011,7 +5012,7 @@
           ownerTelegramUrl = formatTelegramUrl(rawLink);
           tgBotToken = (d.botToken || "").trim();
           tgChatId = (d.chatId || "").trim();
-          tgBotProxy = (d.botProxy || "https://api.telegram.org").trim().replace(/\/+$/, "");
+          tgBotProxy = (d.botProxy && !d.botProxy.includes("api.telegram.org") ? d.botProxy : DEFAULT_TG_BOT_PROXY).trim().replace(/\/+$/, "");
           if (isOwner) {
             document.getElementById("tg-link").value = rawLink;
             document.getElementById("tg-bot-token").value = tgBotToken;
@@ -5047,7 +5048,7 @@
         ownerTelegramUrl = formatTelegramUrl(rawLink);
         tgBotToken = botTokenVal;
         tgChatId = chatIdVal;
-        tgBotProxy = botProxyVal || "https://api.telegram.org";
+        tgBotProxy = botProxyVal || DEFAULT_TG_BOT_PROXY;
         showToast("Telegram & Bot Info saved!", "success");
       } catch (err) {
         showToast("Save Error: " + err.message, "error");
