@@ -806,6 +806,7 @@
 
       let role = email === OWNER_EMAIL ? 'owner' : 'user';
       let telegramChatId = '';
+      let telegramName = '';
       let tgStartCode = 'ep_' + Math.random().toString(36).slice(2, 10);
 
       if (fbDb) {
@@ -818,6 +819,7 @@
               role = d.role;
             }
             if (d.telegramChatId) telegramChatId = String(d.telegramChatId);
+            if (d.telegramName) telegramName = String(d.telegramName);
             if (d.tgStartCode) tgStartCode = String(d.tgStartCode);
           }
           const userDoc = {
@@ -829,12 +831,13 @@
             lastLoginAt: new Date().toISOString()
           };
           if (telegramChatId) userDoc.telegramChatId = telegramChatId;
+          if (telegramName) userDoc.telegramName = telegramName;
           if (!snap.exists) userDoc.createdAt = new Date().toISOString().slice(0, 10);
           await userRef.set(userDoc, { merge: true });
         } catch (e) {}
       }
 
-      state.currentUser = { email, name: displayName, photoURL, role, telegramChatId, tgStartCode };
+      state.currentUser = { email, name: displayName, photoURL, role, telegramChatId, telegramName, tgStartCode };
       closeLoginModal();
       await syncFromFirestore();
       renderAll();
@@ -2147,7 +2150,8 @@
       const badge = document.getElementById('tg-connect-badge');
       if (!badge) return;
       if (state.currentUser && state.currentUser.telegramChatId) {
-        badge.textContent = 'ချိတ်ဆက်ပြီး ✓';
+        const who = state.currentUser.telegramName ? ` (${state.currentUser.telegramName})` : '';
+        badge.textContent = `ချိတ်ဆက်ပြီး${who} ✓`;
         badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
       } else {
         badge.textContent = 'မချိတ်ရသေးပါ';
@@ -2170,34 +2174,55 @@
 
       try {
         const apiBase = relay ? `${relay}/bot${token}` : `https://api.telegram.org/bot${token}`;
-        const res = await fetch(`${apiBase}/getUpdates?limit=30`);
+        const res = await fetch(`${apiBase}/getUpdates?limit=100`);
         const data = await res.json();
-        const code = state.currentUser.tgStartCode || '';
+        const code = (state.currentUser.tgStartCode || '').trim();
         let foundChatId = '';
+        let foundName = '';
 
-        if (data && data.ok && Array.isArray(data.result)) {
+        if (code && data && data.ok && Array.isArray(data.result)) {
           const reversed = data.result.slice().reverse();
-          const exact = reversed.find((u) => u.message && typeof u.message.text === 'string' && u.message.text.includes(code));
-          const anyStart = reversed.find((u) => u.message && typeof u.message.text === 'string' && u.message.text.startsWith('/start'));
-          const hit = exact || anyStart;
-          if (hit && hit.message && hit.message.chat && hit.message.chat.id) {
-            foundChatId = String(hit.message.chat.id);
+          const exact = reversed.find((u) => {
+            const msg = u && u.message;
+            if (!msg || typeof msg.text !== 'string' || !msg.chat || msg.chat.type !== 'private') return false;
+            return msg.text.trim() === `/start ${code}` || msg.text.trim() === code || msg.text.includes(code);
+          });
+          if (exact && exact.message && exact.message.chat && exact.message.chat.id) {
+            foundChatId = String(exact.message.chat.id);
+            const ch = exact.message.chat;
+            foundName = ch.username ? `@${ch.username}` : (ch.first_name || '');
           }
         }
 
         if (!foundChatId) {
-          showToast('Bot မှာ Start နှိပ်ထားတာ မတွေ့သေးပါ — Start နှိပ်ပြီး ပြန်စမ်းပါ', 'info');
+          showToast(`1. Bot မှာ Start နှိပ်ပါ (သို့မဟုတ် Bot တွင် ${code} ဟုပို့ပြီး) ပြန်နှိပ်ပါ`, 'info');
         } else {
           state.currentUser.telegramChatId = foundChatId;
+          state.currentUser.telegramName = foundName;
           if (fbDb) {
-            await fbDb.collection('store_users').doc(state.currentUser.email).set({ telegramChatId: foundChatId }, { merge: true });
+            await fbDb.collection('store_users').doc(state.currentUser.email).set({
+              telegramChatId: foundChatId,
+              telegramName: foundName
+            }, { merge: true });
             if (viewerState.lastGeneratedLink) {
               viewerState.lastGeneratedLink.ownerTelegramChatId = foundChatId;
-              await fbDb.collection('published_links').doc(viewerState.lastGeneratedLink.slug).set({ ownerTelegramChatId: foundChatId }, { merge: true });
+              await fbDb.collection('published_links').doc(viewerState.lastGeneratedLink.slug).set({
+                ownerTelegramChatId: foundChatId
+              }, { merge: true });
             }
           }
+          try {
+            await fetch(`${apiBase}/sendMessage`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                chat_id: foundChatId,
+                text: '✅ Epostcard နှင့် ချိတ်ဆက်ပြီးပါပြီ!\nသင့် Link များမှ No/Yes အဖြေများကို ဤ Telegram ဆီသို့သာ တိုက်ရိုက်ပို့ပေးပါမည်။'
+              })
+            });
+          } catch (notifyErr) {}
           updateTgConnectUI();
-          showToast('Telegram Bot နှင့် အောင်မြင်စွာ ချိတ်ဆက်ပြီးပါပြီ!', 'success');
+          showToast(`Telegram (${foundName || 'Connected'}) နှင့် ချိတ်ဆက်ပြီးပါပြီ!`, 'success');
         }
       } catch (e) {
         showToast('Telegram ချိတ်ဆက်မှု မအောင်မြင်ပါ (VPN သို့မဟုတ် Proxy စစ်ပေးပါ)', 'error');
