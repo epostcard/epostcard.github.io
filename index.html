@@ -171,6 +171,17 @@
 
         <!-- Right Controls -->
         <div class="flex items-center gap-2 shrink-0">
+          <!-- Owner Telegram Bot Settings CTA -->
+          <button
+            id="header-tg-btn"
+            type="button"
+            title="Telegram Bot Settings"
+            class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-300/60 text-sky-700 text-xs font-bold transition"
+          >
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span class="hidden lg:inline">Bot</span>
+          </button>
+
           <!-- Owner Upload CTA -->
           <button
             id="header-upload-btn"
@@ -405,70 +416,71 @@
     </div>
   </div>
 
-  <!-- ==================== FULLSCREEN TEMPLATE PREVIEW & EDIT VIEWER ==================== -->
-  <div id="template-viewer" class="hidden fixed inset-0 z-[80] bg-slate-950/95 flex flex-col">
-    <div class="px-3 sm:px-5 py-2.5 bg-slate-900/90 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="viewer-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0">
+  <!-- ==================== FULLSCREEN TEMPLATE VIEWER (FLOATING GLASS OVERLAYS) ==================== -->
+  <div id="template-viewer" class="hidden fixed inset-0 z-[80] bg-white">
+    <!-- 100% Fullscreen Live Template Iframe -->
+    <iframe id="viewer-iframe" title="Template Preview" class="absolute inset-0 w-full h-full border-0 bg-white"></iframe>
+
+    <!-- Top Floating Glass Overlay Pill -->
+    <div class="pointer-events-none absolute top-3 left-3 right-3 z-20 flex flex-col items-center gap-1.5">
+      <div class="pointer-events-auto glass rounded-full px-3.5 py-1.5 flex items-center gap-2 max-w-full shadow-lg">
+        <span id="viewer-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-700 shrink-0">
           Preview Mode
         </span>
-        <h3 id="viewer-title" class="text-sm font-bold text-white truncate">Template</h3>
-        <span id="viewer-price-chip" class="hidden sm:inline-block px-2 py-0.5 rounded-lg bg-white/10 text-emerald-300 text-xs font-semibold shrink-0">3,000 KS</span>
+        <h3 id="viewer-title" class="text-xs sm:text-sm font-extrabold text-slate-800 truncate max-w-[160px] sm:max-w-[260px]">Template</h3>
+        <span id="viewer-price-chip" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[11px] font-bold shrink-0">3,000 KS</span>
       </div>
-      <div id="viewer-edit-hint" class="hidden text-[11px] text-amber-300 font-medium truncate">
+      <div id="viewer-edit-hint" class="hidden pointer-events-auto px-3 py-1 rounded-full bg-amber-100/90 backdrop-blur border border-amber-300/70 text-[11px] text-amber-900 font-bold shadow-sm">
         စာသား သို့မဟုတ် ပုံကို နှိပ်ပြီး တိုက်ရိုက်ပြင်ပါ
       </div>
     </div>
 
-    <div class="relative flex-1 w-full bg-white overflow-hidden">
-      <iframe id="viewer-iframe" title="Template Preview" class="w-full h-full border-0 bg-white"></iframe>
+    <!-- Burmese-Safe Native Inline Text / Image Editor Bar -->
+    <div id="inline-edit-drawer" class="hidden absolute left-3 right-3 bottom-24 max-w-xl mx-auto glass rounded-2xl p-3.5 shadow-2xl animate-in z-30">
+      <div class="flex items-center justify-between mb-2">
+        <span id="inline-edit-label" class="text-xs font-bold text-blue-700 flex items-center gap-1.5">
+          <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          <span>စာသားပြင်မယ်</span>
+        </span>
+        <button id="close-inline-drawer" type="button" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
 
-      <div id="inline-edit-drawer" class="hidden absolute left-3 right-3 bottom-3 max-w-xl mx-auto glass rounded-2xl p-3.5 shadow-2xl animate-in z-20">
-        <div class="flex items-center justify-between mb-2">
-          <span id="inline-edit-label" class="text-xs font-bold text-blue-700 flex items-center gap-1.5">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            <span>စာသားပြင်မယ်</span>
-          </span>
-          <button id="close-inline-drawer" type="button" class="w-6 h-6 rounded-full hover:bg-slate-200 flex items-center justify-center text-slate-500">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      <div id="inline-text-controls" class="space-y-2">
+        <textarea
+          id="inline-text-input"
+          rows="2"
+          class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+          placeholder="စာသားအသစ်ရိုက်ထည့်ပါ..."
+        ></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <label class="text-[11px] font-semibold text-slate-600" for="inline-color-input">အရောင်:</label>
+            <input id="inline-color-input" type="color" value="#1e293b" class="w-7 h-7 rounded-lg border border-slate-200 cursor-pointer" />
+          </div>
+          <button id="apply-inline-text" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+            Apply
           </button>
         </div>
+      </div>
 
-        <div id="inline-text-controls" class="space-y-2">
-          <textarea
-            id="inline-text-input"
-            rows="2"
-            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/40"
-            placeholder="စာသားအသစ်ရိုက်ထည့်ပါ..."
-          ></textarea>
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <label class="text-[11px] font-semibold text-slate-600" for="inline-color-input">အရောင်:</label>
-              <input id="inline-color-input" type="color" value="#1e293b" class="w-7 h-7 rounded-lg border border-slate-200 cursor-pointer" />
-            </div>
-            <button id="apply-inline-text" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
-              Apply
-            </button>
-          </div>
-        </div>
-
-        <div id="inline-image-controls" class="hidden space-y-2">
-          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold cursor-pointer hover:bg-blue-100 transition">
-            <i data-lucide="image-plus" class="w-4 h-4"></i>
-            <span>ဖုန်း/ကွန်ပျူတာထဲမှ ပုံအသစ်ရွေးမယ်</span>
-            <input id="inline-image-file" type="file" accept="image/*" class="hidden" />
-          </label>
-        </div>
+      <div id="inline-image-controls" class="hidden space-y-2">
+        <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold cursor-pointer hover:bg-blue-100 transition">
+          <i data-lucide="image-plus" class="w-4 h-4"></i>
+          <span>ဖုန်း/ကွန်ပျူတာထဲမှ ပုံအသစ်ရွေးမယ်</span>
+          <input id="inline-image-file" type="file" accept="image/*" class="hidden" />
+        </label>
       </div>
     </div>
 
-    <!-- Bottom Action Dock: Order | Edit | Close -->
-    <div class="px-3 py-3 bg-slate-900/95 border-t border-white/10 shrink-0">
-      <div id="viewer-preview-dock" class="max-w-lg mx-auto grid grid-cols-3 gap-2.5">
+    <!-- Bottom Floating Glass Overlay Dock: Order | Edit | Close -->
+    <div class="pointer-events-none absolute bottom-4 left-3 right-3 z-20 flex justify-center">
+      <div id="viewer-preview-dock" class="pointer-events-auto glass rounded-full p-1.5 grid grid-cols-3 gap-2 w-full max-w-md shadow-2xl">
         <button
           id="btn-viewer-order"
           type="button"
-          class="py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20 transition active:scale-[0.98]"
+          class="py-2.5 px-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/25 transition active:scale-[0.97]"
         >
           <i data-lucide="shopping-bag" class="w-4 h-4"></i>
           <span>Order</span>
@@ -476,7 +488,7 @@
         <button
           id="btn-viewer-edit"
           type="button"
-          class="py-3 px-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/25 transition active:scale-[0.98]"
+          class="py-2.5 px-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/25 transition active:scale-[0.97]"
         >
           <i data-lucide="pencil" class="w-4 h-4"></i>
           <span>Edit</span>
@@ -484,18 +496,18 @@
         <button
           id="btn-viewer-close"
           type="button"
-          class="py-3 px-3 rounded-2xl bg-white/12 hover:bg-white/20 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-white/15 transition active:scale-[0.98]"
+          class="py-2.5 px-3 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.97]"
         >
           <i data-lucide="x" class="w-4 h-4"></i>
           <span>Close</span>
         </button>
       </div>
 
-      <div id="viewer-edit-dock" class="hidden max-w-xl mx-auto grid grid-cols-3 gap-2.5">
+      <div id="viewer-edit-dock" class="hidden pointer-events-auto glass rounded-full p-1.5 grid grid-cols-3 gap-2 w-full max-w-md shadow-2xl">
         <button
           id="btn-viewer-generate-link"
           type="button"
-          class="py-3 px-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/30 transition active:scale-[0.98]"
+          class="py-2.5 px-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition active:scale-[0.97]"
         >
           <i data-lucide="link-2" class="w-4 h-4"></i>
           <span data-i18n="generate_link">Link ထုတ်မယ်</span>
@@ -503,7 +515,7 @@
         <button
           id="btn-viewer-back-preview"
           type="button"
-          class="py-3 px-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.98]"
+          class="py-2.5 px-3 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.97]"
         >
           <i data-lucide="eye" class="w-4 h-4"></i>
           <span>Preview</span>
@@ -511,7 +523,7 @@
         <button
           id="btn-viewer-edit-close"
           type="button"
-          class="py-3 px-3 rounded-2xl bg-white/12 hover:bg-white/20 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-white/15 transition active:scale-[0.98]"
+          class="py-2.5 px-3 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.97]"
         >
           <i data-lucide="x" class="w-4 h-4"></i>
           <span>Close</span>
@@ -597,6 +609,28 @@
           </div>
         </div>
 
+        <!-- Telegram Answer Alert Connection Box -->
+        <div class="p-3 rounded-2xl bg-sky-50/90 border border-sky-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>Yes/No အဖြေ Telegram Bot မှ သိရန်</span>
+            </span>
+            <span id="tg-connect-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">မချိတ်ရသေးပါ</span>
+          </div>
+          <p class="text-[11px] text-sky-800/80 leading-relaxed">
+            Bot တွင် <strong>Start</strong> နှိပ်ပြီး <strong>ချိတ်ဆက်မယ်</strong> နှိပ်ထားပါက တစ်ဖက်လူ No/Yes နှိပ်သည့်အခါ Telegram မှ ချက်ချင်းသိရပါမည်။
+          </p>
+          <div class="flex items-center gap-2">
+            <a id="tg-start-bot-link" href="https://t.me/epostcardmmbot" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold text-center transition">
+              1. Bot မှာ Start နှိပ်မယ်
+            </a>
+            <button id="tg-verify-connect-btn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-white hover:bg-sky-100 border border-sky-300 text-sky-800 text-xs font-bold transition">
+              2. ချိတ်ဆက်မယ်
+            </button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button id="open-generated-link-btn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
             <i data-lucide="eye" class="w-3.5 h-3.5"></i>
@@ -611,19 +645,57 @@
     </div>
   </div>
 
-  <!-- ==================== PUBLISHED LINK VIEWER (LOCKED MODE) ==================== -->
-  <div id="published-viewer" class="hidden fixed inset-0 z-[100] bg-slate-950 flex flex-col">
-    <div class="px-4 py-2.5 bg-slate-900 border-b border-white/10 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">LIVE PREVIEW</span>
-        <span id="pub-url-bar" class="text-xs font-semibold text-slate-300 truncate">https://epostcard.github.io/...</span>
+  <!-- ==================== PUBLISHED LINK VIEWER (FLOATING GLASS OVERLAY) ==================== -->
+  <div id="published-viewer" class="hidden fixed inset-0 z-[100] bg-white">
+    <iframe id="published-iframe" title="Published Card" class="absolute inset-0 w-full h-full border-0 bg-white"></iframe>
+    <div class="pointer-events-none absolute top-3 left-3 right-3 z-20 flex justify-center">
+      <div class="pointer-events-auto glass rounded-full pl-3 pr-1.5 py-1.5 flex items-center gap-2 max-w-full shadow-lg">
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-bold shrink-0">LIVE</span>
+        <span id="pub-url-bar" class="text-xs font-bold text-slate-700 truncate max-w-[200px] sm:max-w-[320px]">https://epostcard.github.io/...</span>
+        <button id="close-published-viewer" type="button" class="px-3 py-1 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 shrink-0">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <span>Close</span>
+        </button>
       </div>
-      <button id="close-published-viewer" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1">
-        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-        <span>Close</span>
-      </button>
     </div>
-    <iframe id="published-iframe" title="Published Card" class="flex-1 w-full border-0 bg-white"></iframe>
+  </div>
+
+  <!-- ==================== OWNER TELEGRAM BOT SETTINGS MODAL ==================== -->
+  <div id="tg-settings-modal" class="hidden fixed inset-0 z-[95] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-3xl p-5 sm:p-6 animate-in">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Admin Telegram Bot Settings</h3>
+            <p class="text-[11px] text-slate-500">Yes/No အဖြေများကို Bot မှတစ်ဆင့် ပို့ပေးရန်</p>
+          </div>
+        </div>
+        <button id="close-tg-modal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-200/70 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="tg-settings-form" class="space-y-3">
+        <div>
+          <label for="tg-bot-username" class="block text-xs font-semibold text-slate-600 mb-1">Bot Username (@ မပါဘဲ)</label>
+          <input id="tg-bot-username" type="text" required placeholder="epostcardmmbot" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/35" />
+        </div>
+        <div>
+          <label for="tg-bot-token" class="block text-xs font-semibold text-slate-600 mb-1">Bot Token (BotFather မှ)</label>
+          <input id="tg-bot-token" type="text" placeholder="123456789:AAH..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/35" />
+        </div>
+        <div>
+          <label for="tg-relay-url" class="block text-xs font-semibold text-slate-600 mb-1">Telegram Proxy / Relay URL (Optional - VPN မလိုဘဲပို့ရန်)</label>
+          <input id="tg-relay-url" type="url" placeholder="https://your-proxy.vercel.app/tg-bot" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/35" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancel-tg-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-md">Save Bot</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
@@ -674,7 +746,12 @@
       users: [],
       templates: [],
       publishedLinks: [],
-      orders: []
+      orders: [],
+      tgSettings: {
+        botUsername: 'epostcardmmbot',
+        botToken: '',
+        relayUrl: ''
+      }
     };
 
     let viewerState = {
@@ -728,30 +805,36 @@
       const photoURL = fbUser.photoURL || '';
 
       let role = email === OWNER_EMAIL ? 'owner' : 'user';
+      let telegramChatId = '';
+      let tgStartCode = 'ep_' + Math.random().toString(36).slice(2, 10);
 
       if (fbDb) {
         try {
           const userRef = fbDb.collection('store_users').doc(email);
           const snap = await userRef.get();
-          if (snap.exists && email !== OWNER_EMAIL) {
-            const existingRole = snap.data().role;
-            if (existingRole === 'admin' || existingRole === 'user') {
-              role = existingRole;
+          if (snap.exists) {
+            const d = snap.data();
+            if (email !== OWNER_EMAIL && (d.role === 'admin' || d.role === 'user')) {
+              role = d.role;
             }
+            if (d.telegramChatId) telegramChatId = String(d.telegramChatId);
+            if (d.tgStartCode) tgStartCode = String(d.tgStartCode);
           }
           const userDoc = {
             email,
             name: displayName,
             photoURL,
             role,
+            tgStartCode,
             lastLoginAt: new Date().toISOString()
           };
+          if (telegramChatId) userDoc.telegramChatId = telegramChatId;
           if (!snap.exists) userDoc.createdAt = new Date().toISOString().slice(0, 10);
           await userRef.set(userDoc, { merge: true });
         } catch (e) {}
       }
 
-      state.currentUser = { email, name: displayName, photoURL, role };
+      state.currentUser = { email, name: displayName, photoURL, role, telegramChatId, tgStartCode };
       closeLoginModal();
       await syncFromFirestore();
       renderAll();
@@ -854,12 +937,17 @@
     async function syncFromFirestore() {
       if (!firebaseReady || !fbDb) return;
       try {
-        const [tplSnap, userSnap, linkSnap, ordSnap] = await Promise.all([
+        const [tplSnap, userSnap, linkSnap, ordSnap, tgSnap] = await Promise.all([
           fbDb.collection('store_templates').orderBy('createdAt', 'desc').get().catch(() => null),
           fbDb.collection('store_users').get().catch(() => null),
           fbDb.collection('published_links').orderBy('createdAt', 'desc').limit(80).get().catch(() => null),
-          fbDb.collection('store_orders').orderBy('createdAt', 'desc').limit(80).get().catch(() => null)
+          fbDb.collection('store_orders').orderBy('createdAt', 'desc').limit(80).get().catch(() => null),
+          fbDb.collection('store_settings').doc('telegram').get().catch(() => null)
         ]);
+
+        if (tgSnap && tgSnap.exists) {
+          state.tgSettings = { ...state.tgSettings, ...tgSnap.data() };
+        }
 
         if (tplSnap) {
           state.templates = await Promise.all(
@@ -1085,6 +1173,7 @@
       const loginBtn = document.getElementById('header-login-btn');
       const profileBtn = document.getElementById('profile-menu-btn');
       const uploadBtn = document.getElementById('header-upload-btn');
+      const tgBtn = document.getElementById('header-tg-btn');
 
       if (!u) {
         loginBtn.classList.remove('hidden');
@@ -1093,6 +1182,8 @@
         profileBtn.classList.remove('flex');
         uploadBtn.classList.add('hidden');
         uploadBtn.classList.remove('flex');
+        tgBtn.classList.add('hidden');
+        tgBtn.classList.remove('flex');
         return;
       }
 
@@ -1119,9 +1210,13 @@
       if (u.role === 'owner') {
         uploadBtn.classList.remove('hidden');
         uploadBtn.classList.add('flex');
+        tgBtn.classList.remove('hidden');
+        tgBtn.classList.add('flex');
       } else {
         uploadBtn.classList.add('hidden');
         uploadBtn.classList.remove('flex');
+        tgBtn.classList.add('hidden');
+        tgBtn.classList.remove('flex');
       }
     }
 
@@ -1333,8 +1428,8 @@
       const badge = document.getElementById('viewer-mode-badge');
       badge.textContent = isEdit ? 'Edit Mode' : 'Preview Mode';
       badge.className = isEdit
-        ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0'
-        : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0';
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-800 shrink-0'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-700 shrink-0';
 
       document.getElementById('viewer-edit-hint').classList.toggle('hidden', !isEdit);
       document.getElementById('viewer-preview-dock').classList.toggle('hidden', isEdit);
@@ -1947,6 +2042,7 @@
           title: viewerState.template.title,
           html: editedHtml,
           ownerEmail: state.currentUser.email,
+          ownerTelegramChatId: state.currentUser.telegramChatId || '',
           createdAt: new Date().toISOString().slice(0, 10)
         };
 
@@ -1970,6 +2066,7 @@
         urlEl.textContent = shareUrl;
         urlEl.href = shareUrl;
 
+        updateTgConnectUI();
         document.getElementById('modal-live-preview-iframe').srcdoc = editedHtml;
         document.getElementById('link-generating-state').classList.add('hidden');
         document.getElementById('generated-link-result').classList.remove('hidden');
@@ -2041,9 +2138,112 @@
       });
     }
 
+    function updateTgConnectUI() {
+      const botUser = (state.tgSettings.botUsername || 'epostcardmmbot').replace(/^@/, '');
+      const code = (state.currentUser && state.currentUser.tgStartCode) || 'ep_start';
+      const startLink = document.getElementById('tg-start-bot-link');
+      if (startLink) startLink.href = `https://t.me/${encodeURIComponent(botUser)}?start=${encodeURIComponent(code)}`;
+
+      const badge = document.getElementById('tg-connect-badge');
+      if (!badge) return;
+      if (state.currentUser && state.currentUser.telegramChatId) {
+        badge.textContent = 'ချိတ်ဆက်ပြီး ✓';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700';
+      } else {
+        badge.textContent = 'မချိတ်ရသေးပါ';
+        badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
+      }
+    }
+
+    async function verifyTelegramStartConnection() {
+      if (!state.currentUser) return;
+      const btn = document.getElementById('tg-verify-connect-btn');
+      const token = (state.tgSettings.botToken || '').trim();
+      const relay = (state.tgSettings.relayUrl || '').trim().replace(/\/$/, '');
+      if (!token && !relay) {
+        showToast('Owner မှ Telegram Bot Token အရင်ထည့်ထားပေးရန် လိုအပ်ပါသည်', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'စစ်ဆေးနေသည်...';
+
+      try {
+        const apiBase = relay ? `${relay}/bot${token}` : `https://api.telegram.org/bot${token}`;
+        const res = await fetch(`${apiBase}/getUpdates?limit=30`);
+        const data = await res.json();
+        const code = state.currentUser.tgStartCode || '';
+        let foundChatId = '';
+
+        if (data && data.ok && Array.isArray(data.result)) {
+          const reversed = data.result.slice().reverse();
+          const exact = reversed.find((u) => u.message && typeof u.message.text === 'string' && u.message.text.includes(code));
+          const anyStart = reversed.find((u) => u.message && typeof u.message.text === 'string' && u.message.text.startsWith('/start'));
+          const hit = exact || anyStart;
+          if (hit && hit.message && hit.message.chat && hit.message.chat.id) {
+            foundChatId = String(hit.message.chat.id);
+          }
+        }
+
+        if (!foundChatId) {
+          showToast('Bot မှာ Start နှိပ်ထားတာ မတွေ့သေးပါ — Start နှိပ်ပြီး ပြန်စမ်းပါ', 'info');
+        } else {
+          state.currentUser.telegramChatId = foundChatId;
+          if (fbDb) {
+            await fbDb.collection('store_users').doc(state.currentUser.email).set({ telegramChatId: foundChatId }, { merge: true });
+            if (viewerState.lastGeneratedLink) {
+              viewerState.lastGeneratedLink.ownerTelegramChatId = foundChatId;
+              await fbDb.collection('published_links').doc(viewerState.lastGeneratedLink.slug).set({ ownerTelegramChatId: foundChatId }, { merge: true });
+            }
+          }
+          updateTgConnectUI();
+          showToast('Telegram Bot နှင့် အောင်မြင်စွာ ချိတ်ဆက်ပြီးပါပြီ!', 'success');
+        }
+      } catch (e) {
+        showToast('Telegram ချိတ်ဆက်မှု မအောင်မြင်ပါ (VPN သို့မဟုတ် Proxy စစ်ပေးပါ)', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '2. ချိတ်ဆက်မယ်';
+      }
+    }
+
+    function bindTelegramEvents() {
+      const openTg = () => {
+        document.getElementById('tg-bot-username').value = state.tgSettings.botUsername || 'epostcardmmbot';
+        document.getElementById('tg-bot-token').value = state.tgSettings.botToken || '';
+        document.getElementById('tg-relay-url').value = state.tgSettings.relayUrl || '';
+        document.getElementById('tg-settings-modal').classList.remove('hidden');
+        lucide.createIcons();
+      };
+      const closeTg = () => document.getElementById('tg-settings-modal').classList.add('hidden');
+
+      document.getElementById('header-tg-btn').addEventListener('click', openTg);
+      document.getElementById('close-tg-modal').addEventListener('click', closeTg);
+      document.getElementById('cancel-tg-btn').addEventListener('click', closeTg);
+
+      document.getElementById('tg-settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!state.currentUser || state.currentUser.role !== 'owner') return;
+        const cfg = {
+          botUsername: document.getElementById('tg-bot-username').value.trim().replace(/^@/, '') || 'epostcardmmbot',
+          botToken: document.getElementById('tg-bot-token').value.trim(),
+          relayUrl: document.getElementById('tg-relay-url').value.trim()
+        };
+        state.tgSettings = cfg;
+        if (fbDb) {
+          try { await fbDb.collection('store_settings').doc('telegram').set(cfg, { merge: true }); } catch (err) {}
+        }
+        closeTg();
+        showToast('Telegram Bot Settings သိမ်းပြီးပါပြီ', 'success');
+      });
+
+      document.getElementById('tg-verify-connect-btn').addEventListener('click', verifyTelegramStartConnection);
+    }
+
     // ==================== BOOTSTRAP ====================
     initFirebase();
     bindEvents();
+    bindTelegramEvents();
     renderAll();
     syncFromFirestore();
     checkUrlPreviewParam();
