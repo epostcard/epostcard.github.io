@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Epostcard Store — HTML Template Builder & Link Generator</title>
+  <title>Epostcard Store — epostcard.github.io</title>
+  <meta name="description" content="Interactive Digital Cards & HTML Templates — Edit and generate your own shareable link on epostcard.github.io" />
+  <meta property="og:title" content="Epostcard MM — Digital Card Store" />
+  <meta property="og:description" content="Template များကို ကြည့်ရှုပြီး ကိုယ်တိုင်ပြင်ဆင်ကာ Shareable Link ချက်ချင်းထုတ်နိုင်ပါသည်။" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://epostcard.github.io/" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -15,8 +21,8 @@
   <style>
     :root {
       --bg-grad: radial-gradient(circle at 12% 10%, #dbeafe 0%, #eff6ff 38%, #f8fafc 72%, #e0f2fe 100%);
-      --glass-bg: rgba(255, 255, 255, 0.76);
-      --glass-border: rgba(255, 255, 255, 0.9);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.92);
       --glass-shadow: 0 12px 32px rgba(37, 99, 235, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     }
 
@@ -42,7 +48,6 @@
       box-shadow: var(--glass-shadow);
     }
 
-    /* Scaled Live HTML Preview Thumbnail */
     .preview-viewport {
       position: relative;
       width: 100%;
@@ -50,6 +55,16 @@
       overflow: hidden;
       background: #f1f5f9;
       border-radius: 16px 16px 0 0;
+    }
+
+    .link-preview-viewport {
+      position: relative;
+      width: 100%;
+      height: 185px;
+      overflow: hidden;
+      background: #f1f5f9;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .preview-iframe-scale {
@@ -85,113 +100,54 @@
       box-shadow: 0 18px 36px rgba(37, 99, 235, 0.14);
     }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.45);
-      border-radius: 999px;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
 
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    .animate-in { animation: fadeSlideUp 0.22s ease-out both; }
 
-    .animate-in {
-      animation: fadeSlideUp 0.22s ease-out both;
-    }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body>
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- ==================== GMAIL LOGIN MODAL (NON-BLOCKING FOR GUESTS) ==================== -->
+  <!-- ==================== REAL GOOGLE SIGN-IN MODAL ==================== -->
   <div id="login-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-md rounded-3xl p-6 sm:p-7 animate-in max-h-[92vh] overflow-y-auto relative">
+    <div class="glass w-full max-w-sm rounded-3xl p-6 sm:p-7 animate-in relative text-center">
       <button id="close-login-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-500 transition">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
-      <div class="flex items-center gap-3 mb-5">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-lg shadow-blue-500/25">
-          <i data-lucide="sparkles" class="w-5 h-5"></i>
-        </div>
-        <div>
-          <h2 class="text-lg font-extrabold text-slate-900" data-i18n="login_title">Gmail ဖြင့် ဝင်ရောက်ပါ</h2>
-          <p class="text-xs text-slate-500">epostcard.github.io</p>
-        </div>
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 mx-auto mb-4">
+        <i data-lucide="sparkles" class="w-7 h-7"></i>
       </div>
+      <h2 class="text-lg font-extrabold text-slate-900 mb-1" data-i18n="login_title">Gmail ဖြင့် ဝင်ရောက်ပါ</h2>
+      <p class="text-xs text-slate-500 leading-relaxed mb-6" data-i18n="login_sub">
+        Order တင်ရန်၊ Link ထုတ်ရန် သို့မဟုတ် Admin/Owner စီမံခန့်ခွဲရန် သင်၏ Google Account ဖြင့် Login ဝင်ပါ။
+      </p>
 
-      <!-- Real Google Sign-In Button (Firebase Auth) -->
       <button
-        id="google-popup-btn"
+        id="google-signin-btn"
         type="button"
-        class="w-full py-3 px-4 mb-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-slate-900/15 transition active:scale-[0.99]"
+        class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-3 shadow-lg shadow-slate-900/15 transition active:scale-[0.99]"
       >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
           <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.8 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"/>
         </svg>
-        <span data-i18n="google_signin_btn">Google Account (Gmail) ဖြင့် ဝင်မယ်</span>
+        <span id="google-signin-text" data-i18n="google_signin_btn">Continue with Google (Gmail)</span>
       </button>
 
-      <div class="flex items-center gap-3 my-4">
-        <div class="h-px flex-1 bg-slate-200"></div>
-        <span class="text-[11px] font-semibold text-slate-400">သို့မဟုတ် Gmail ရိုက်ထည့်ဝင်ပါ</span>
-        <div class="h-px flex-1 bg-slate-200"></div>
-      </div>
-
-      <!-- Manual Gmail Sign-In Form (works in preview & fallback) -->
-      <form id="gmail-login-form" class="space-y-3 mb-5">
-        <div>
-          <label for="gmail-input" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="gmail_label">Gmail လိပ်စာ</label>
-          <div class="relative">
-            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input
-              id="gmail-input"
-              type="email"
-              required
-              placeholder="yourname@gmail.com"
-              class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
-            />
-          </div>
-        </div>
-        <div>
-          <label for="name-input" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="name_label">အမည် (Optional)</label>
-          <input
-            id="name-input"
-            type="text"
-            placeholder="Mg Mg"
-            class="w-full px-4 py-2.5 rounded-2xl bg-white/90 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
-          />
-        </div>
-        <button
-          type="submit"
-          class="w-full py-2.5 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition"
-        >
-          <span data-i18n="gmail_btn">Gmail ဖြင့် Login ဝင်မယ်</span>
-        </button>
-      </form>
-
-      <!-- Quick Role Accounts -->
-      <div class="pt-3.5 border-t border-slate-200/80">
-        <p class="text-xs font-semibold text-slate-500 mb-2" data-i18n="quick_demo">အမြန်စမ်းသပ်ရန် Account များ (3 Roles)</p>
-        <div class="grid grid-cols-1 gap-2" id="quick-login-list"></div>
-      </div>
+      <p id="login-error-msg" class="hidden mt-3 text-xs text-rose-600 font-semibold"></p>
     </div>
   </div>
 
-  <!-- ==================== MAIN APP SHELL (OPEN TO GUESTS BY DEFAULT) ==================== -->
+  <!-- ==================== MAIN APP SHELL (OPEN TO GUESTS) ==================== -->
   <div id="app-shell" class="min-h-screen flex flex-col">
     <!-- Top Glass Header -->
     <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3">
@@ -234,7 +190,7 @@
             MM
           </button>
 
-          <!-- Guest Login Button (shown when not logged in) -->
+          <!-- Guest Login Button -->
           <button
             id="header-login-btn"
             type="button"
@@ -246,16 +202,17 @@
             <span data-i18n="login_btn">Gmail Login</span>
           </button>
 
-          <!-- User Profile Chip (shown when logged in) -->
+          <!-- Logged-In User Profile Chip -->
           <button
             id="profile-menu-btn"
             type="button"
             class="hidden items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-slate-200/80 transition"
           >
-            <div id="user-avatar" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">O</div>
+            <img id="user-photo" src="" alt="" class="hidden w-7 h-7 rounded-lg object-cover" />
+            <div id="user-avatar" class="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">U</div>
             <div class="hidden sm:block text-left leading-tight">
-              <div id="user-display-name" class="text-xs font-bold text-slate-800 max-w-[110px] truncate">Owner</div>
-              <div id="user-role-badge" class="text-[10px] font-bold uppercase tracking-wide text-blue-600">OWNER</div>
+              <div id="user-display-name" class="text-xs font-bold text-slate-800 max-w-[110px] truncate">User</div>
+              <div id="user-role-badge" class="text-[10px] font-bold uppercase tracking-wide text-blue-600">USER</div>
             </div>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
           </button>
@@ -268,15 +225,13 @@
       </div>
     </header>
 
-    <!-- Profile Dropdown Popover -->
+    <!-- Profile Dropdown Popover (Clean: Profile Info + Logout Only) -->
     <div id="profile-popover" class="hidden fixed right-4 top-20 z-50 glass w-64 rounded-2xl p-3 animate-in">
       <div class="px-2 py-2 border-b border-slate-200/70 mb-2">
         <div id="pop-name" class="text-sm font-bold text-slate-900 truncate">Name</div>
         <div id="pop-email" class="text-xs text-slate-500 truncate">email@gmail.com</div>
-        <span id="pop-role-pill" class="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-blue-100 text-blue-700">Owner</span>
+        <span id="pop-role-pill" class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border bg-blue-100 text-blue-700">USER</span>
       </div>
-      <div class="text-[11px] font-semibold text-slate-400 px-2 mb-1" data-i18n="switch_account">Account ပြောင်းသုံးမယ်</div>
-      <div id="popover-switch-list" class="space-y-1 mb-2"></div>
       <button
         id="logout-btn"
         type="button"
@@ -291,7 +246,6 @@
     <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 pb-16">
       <!-- VIEW 1: STOREFRONT TEMPLATES -->
       <section id="view-store" class="space-y-5">
-        <!-- Search & Filter Bar -->
         <div class="glass rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -308,16 +262,14 @@
           <div id="category-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
 
-        <!-- Template Grid (Previews Only) -->
         <div id="template-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5"></div>
 
-        <!-- Empty State -->
         <div id="template-empty" class="hidden glass rounded-3xl p-10 text-center">
           <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center mx-auto mb-3">
             <i data-lucide="layout-template" class="w-7 h-7"></i>
           </div>
           <h3 class="text-base font-bold text-slate-800 mb-1" data-i18n="no_templates">Template မတွေ့ပါ</h3>
-          <p class="text-xs text-slate-500" data-i18n="no_templates_sub">ရှာဖွေမှုကို ပြောင်းကြည့်ပါ သို့မဟုတ် Owner အနေဖြင့် HTML ဖိုင်အသစ်တင်ပါ။</p>
+          <p class="text-xs text-slate-500" data-i18n="no_templates_sub">Owner အနေဖြင့် Gmail ဝင်ပြီး HTML ဖိုင်အသစ်များ တင်နိုင်ပါသည်။</p>
         </div>
       </section>
 
@@ -326,11 +278,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900" data-i18n="my_links_title">ထုတ်ထားသော Link များ</h2>
-            <p class="text-xs text-slate-500" data-i18n="my_links_sub">Edit လုပ်ပြီး ထုတ်ထားသည့် http://epostcard.github.io/slug/ Link များကို ဤနေရာတွင် ပြန်ကြည့်နိုင်ပါသည်။</p>
+            <p class="text-xs text-slate-500" data-i18n="my_links_sub">Edit လုပ်ပြီး ထုတ်ထားသည့် https://epostcard.github.io/slug/ Link နှင့် Preview များကို ကြည့်နိုင်ပါသည်။</p>
           </div>
           <span id="links-count-badge" class="px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">0 Links</span>
         </div>
-        <div id="links-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        <div id="links-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
       <!-- VIEW 3: ORDERS MANAGEMENT -->
@@ -351,14 +303,14 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
             <div>
               <h2 class="text-lg font-extrabold text-slate-900" data-i18n="roles_title">User &amp; Admin Role စီမံခန့်ခွဲမှု</h2>
-              <p class="text-xs text-slate-500" data-i18n="roles_sub">Owner တစ်ဦးတည်းသာ User များကို Admin ခန့်အပ်ခြင်း / ပြန်ဖြုတ်ခြင်း ပြုလုပ်နိုင်ပါသည်။</p>
+              <p class="text-xs text-slate-500" data-i18n="roles_sub">Gmail ဖြင့် Login ဝင်ထားသော User များကို Owner မှ Admin ခန့်အပ်နိုင်ပါသည်။</p>
             </div>
             <form id="add-user-role-form" class="flex items-center gap-2">
               <input
                 id="new-user-gmail"
                 type="email"
                 required
-                placeholder="newuser@gmail.com"
+                placeholder="user@gmail.com"
                 class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs w-44 sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/35"
               />
               <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shrink-0 transition">
@@ -445,7 +397,7 @@
           <button id="cancel-upload-btn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
             Cancel
           </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-lg shadow-blue-600/20 transition">
+          <button id="upload-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-lg shadow-blue-600/20 transition">
             Upload Template
           </button>
         </div>
@@ -455,7 +407,6 @@
 
   <!-- ==================== FULLSCREEN TEMPLATE PREVIEW & EDIT VIEWER ==================== -->
   <div id="template-viewer" class="hidden fixed inset-0 z-[80] bg-slate-950/95 flex flex-col">
-    <!-- Top Compact Status Bar -->
     <div class="px-3 sm:px-5 py-2.5 bg-slate-900/90 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
         <span id="viewer-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30 shrink-0">
@@ -469,11 +420,9 @@
       </div>
     </div>
 
-    <!-- Live Interactive Template Iframe -->
     <div class="relative flex-1 w-full bg-white overflow-hidden">
       <iframe id="viewer-iframe" title="Template Preview" class="w-full h-full border-0 bg-white"></iframe>
 
-      <!-- Burmese-Safe Native Inline Text / Image Editor Bar -->
       <div id="inline-edit-drawer" class="hidden absolute left-3 right-3 bottom-3 max-w-xl mx-auto glass rounded-2xl p-3.5 shadow-2xl animate-in z-20">
         <div class="flex items-center justify-between mb-2">
           <span id="inline-edit-label" class="text-xs font-bold text-blue-700 flex items-center gap-1.5">
@@ -604,9 +553,9 @@
     </div>
   </div>
 
-  <!-- ==================== GENERATE LINK MODAL ==================== -->
+  <!-- ==================== GENERATE LINK MODAL (WITH LIVE PREVIEW BOX) ==================== -->
   <div id="link-modal" class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass w-full max-w-md rounded-3xl p-5 sm:p-6 animate-in">
+    <div class="glass w-full max-w-md rounded-3xl p-5 sm:p-6 animate-in max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2">
           <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
@@ -619,13 +568,12 @@
         </button>
       </div>
 
-      <!-- Step 1: Slug Form -->
       <form id="generate-link-form" class="space-y-3.5">
         <div>
           <label for="link-slug-input" class="block text-xs font-semibold text-slate-600 mb-1">Link အမည် (Custom Slug)</label>
           <div class="flex items-center rounded-xl bg-white border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/35">
-            <span class="px-2.5 py-2.5 bg-slate-50 border-r border-slate-200 text-[11px] font-semibold text-slate-500 shrink-0">epostcard.github.io/</span>
-            <input id="link-slug-input" type="text" required class="flex-1 min-w-0 px-2.5 py-2.5 text-sm text-slate-900 focus:outline-none" placeholder="my-card-2026" />
+            <span class="px-2.5 py-2.5 bg-slate-50 border-r border-slate-200 text-[11px] font-semibold text-slate-500 shrink-0">https://epostcard.github.io/</span>
+            <input id="link-slug-input" type="text" required class="flex-1 min-w-0 px-2 py-2.5 text-sm text-slate-900 focus:outline-none" placeholder="my-card-2026" />
             <span class="px-2 py-2.5 bg-slate-50 border-l border-slate-200 text-xs font-bold text-slate-400">/</span>
           </div>
         </div>
@@ -634,29 +582,34 @@
         </button>
       </form>
 
-      <!-- Step 2: Generated Link Result (Main Link + Preview Link) -->
       <div id="generated-link-result" class="hidden space-y-3.5">
-        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+        <div id="link-cloud-status" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
           <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
           <span>Link အောင်မြင်စွာ ထုတ်ပြီးပါပြီ!</span>
         </div>
 
-        <!-- Main GitHub Pages Link -->
+        <div id="modal-live-preview-box" class="link-preview-viewport cursor-pointer group">
+          <iframe id="modal-live-preview-iframe" class="preview-iframe-scale" sandbox="allow-scripts" title="Generated Link Preview"></iframe>
+          <div class="preview-click-shield flex items-end justify-between p-2.5">
+            <span class="px-2 py-0.5 rounded-lg bg-slate-900/75 text-white text-[10px] font-bold">Live Preview</span>
+            <span class="px-2 py-0.5 rounded-lg bg-white/90 text-slate-800 text-[10px] font-bold">နှိပ်ပြီး အပြည့်ကြည့်မယ်</span>
+          </div>
+        </div>
+
         <div>
           <div class="text-[11px] font-bold text-slate-500 mb-1">Share Link (epostcard.github.io)</div>
           <div class="p-2.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-            <span id="generated-url-text" class="text-xs font-bold text-blue-700 truncate">http://epostcard.github.io/slug/</span>
+            <a id="generated-url-text" href="https://epostcard.github.io/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline truncate">https://epostcard.github.io/slug/</a>
             <button id="copy-generated-link-btn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 transition">
               Copy
             </button>
           </div>
         </div>
 
-        <!-- Preview Link -->
         <div>
           <div class="text-[11px] font-bold text-slate-500 mb-1">Preview Link</div>
           <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-            <span id="generated-preview-url-text" class="text-xs font-semibold text-slate-700 truncate">http://epostcard.github.io/?preview=slug</span>
+            <a id="generated-preview-url-text" href="https://epostcard.github.io/" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-700 hover:underline truncate">https://epostcard.github.io/?preview=slug</a>
             <button id="copy-preview-link-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0 transition">
               Copy
             </button>
@@ -681,8 +634,8 @@
   <div id="published-viewer" class="hidden fixed inset-0 z-[100] bg-slate-950 flex flex-col">
     <div class="px-4 py-2.5 bg-slate-900 border-b border-white/10 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">PREVIEW LINK</span>
-        <span id="pub-url-bar" class="text-xs font-semibold text-slate-300 truncate">http://epostcard.github.io/...</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-400/30">LIVE PREVIEW</span>
+        <span id="pub-url-bar" class="text-xs font-semibold text-slate-300 truncate">https://epostcard.github.io/...</span>
       </div>
       <button id="close-published-viewer" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold flex items-center gap-1">
         <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -709,35 +662,13 @@
     const OWNER_EMAIL = 'kyikhantkyaw167298@gmail.com';
 
     const APP_CONFIG = {
-      linkBase: 'http://epostcard.github.io',
-      storageKey: 'epostcard_github_store_v2'
+      linkBase: 'https://epostcard.github.io',
+      chunkSize: 650000
     };
 
     let fbAuth = null;
     let fbDb = null;
     let firebaseReady = false;
-
-    function initFirebase() {
-      try {
-        if (typeof firebase !== 'undefined' && firebase.initializeApp) {
-          if (!firebase.apps.length) {
-            firebase.initializeApp(FIREBASE_CONFIG);
-          }
-          fbAuth = firebase.auth();
-          fbDb = firebase.firestore();
-          firebaseReady = true;
-        }
-      } catch (e) {
-        firebaseReady = false;
-      }
-      const dot = document.getElementById('firebase-status-dot');
-      if (dot) {
-        dot.className = firebaseReady
-          ? 'inline-block w-2 h-2 rounded-full bg-emerald-500'
-          : 'inline-block w-2 h-2 rounded-full bg-amber-400';
-        dot.title = firebaseReady ? 'Firebase Connected (epost-3e02b)' : 'Local Preview Mode';
-      }
-    }
 
     function buildShareUrl(slug) {
       return `${APP_CONFIG.linkBase}/${slug}/`;
@@ -747,137 +678,15 @@
       return `${APP_CONFIG.linkBase}/?preview=${encodeURIComponent(slug)}`;
     }
 
-    // ==================== BUILT-IN SAMPLE HTML TEMPLATES ====================
-    const SAMPLE_TEMPLATES = [
-      {
-        id: 'tpl-love-01',
-        title: 'Soft Pink Love Letter',
-        category: 'Love',
-        price: 3000,
-        uploadedBy: OWNER_EMAIL,
-        createdAt: '2026-12-25',
-        html: `<!DOCTYPE html>
-<html lang="my">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffe4ec 0%,#fff1f5 50%,#fce7f3 100%);font-family:system-ui,-apple-system,sans-serif;padding:20px;color:#4a154b}
-  .card{width:100%;max-width:340px;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-radius:28px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(236,72,153,.18);border:1px solid #fff}
-  .badge{display:inline-block;padding:6px 14px;border-radius:999px;background:#fce7f3;color:#db2777;font-size:12px;font-weight:700;margin-bottom:14px}
-  .heart{font-size:52px;margin:6px 0;display:inline-block;animation:beat 1.4s infinite}
-  @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
-  h1{margin:8px 0;font-size:24px;color:#be185d}
-  p{font-size:14px;line-height:1.7;color:#6b21a8;margin:10px 0 18px}
-  .btn-row{display:flex;gap:10px;justify-content:center}
-  button{border:0;padding:11px 22px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer;transition:.2s}
-  .yes{background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;box-shadow:0 8px 20px rgba(236,72,153,.35)}
-  .no{background:#f3e8ff;color:#7e22ce}
-  .reply{margin-top:16px;padding:12px;border-radius:16px;background:#fdf2f8;color:#be185d;font-weight:700;display:none}
-</style>
-</head>
-<body>
-  <div class="card">
-    <div class="badge" data-editable="true">FOR MY SPECIAL ONE</div>
-    <div class="heart">💌</div>
-    <h1 data-editable="true">ချစ်တယ်နော်...</h1>
-    <p data-editable="true">နေ့ရက်တိုင်းမှာ မင်းနဲ့အတူ ရှိနေချင်ပါတယ်။ ကိုယ့်ရဲ့ အချစ်ကို လက်ခံပေးနိုင်မလား?</p>
-    <div class="btn-row">
-      <button class="yes" onclick="document.getElementById('rep').style.display='block'">လက်ခံတယ် 💖</button>
-      <button class="no" onclick="this.style.transform='translate('+((Math.random()*60)-30)+'px,'+((Math.random()*30)-15)+'px)'">စဉ်းစားဦးမယ်</button>
-    </div>
-    <div id="rep" class="reply" data-editable="true">Yay!! အမြဲတမ်း ချစ်သွားမယ်နော် 💕</div>
-  </div>
-</body>
-</html>`
-      },
-      {
-        id: 'tpl-bday-02',
-        title: 'Royal Birthday Wish',
-        category: 'Birthday',
-        price: 3500,
-        uploadedBy: OWNER_EMAIL,
-        createdAt: '2026-12-25',
-        html: `<!DOCTYPE html>
-<html lang="my">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top,#1e1b4b,#0f172a);font-family:system-ui,-apple-system,sans-serif;padding:20px;color:#fef3c7}
-  .card{width:100%;max-width:340px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.04));border:1px solid rgba(251,191,36,.35);border-radius:28px;padding:28px 22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  .cake{font-size:58px;margin-bottom:8px}
-  h1{margin:6px 0;font-size:24px;color:#fbbf24}
-  .date{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(251,191,36,.15);color:#fde68a;font-size:12px;font-weight:700;margin-bottom:12px}
-  p{font-size:14px;line-height:1.7;color:#e2e8f0;margin:0 0 20px}
-  .wish-btn{border:0;padding:12px 24px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;font-weight:800;font-size:14px;cursor:pointer;width:100%}
-  .msg{margin-top:14px;font-size:13px;color:#fde68a;display:none}
-</style>
-</head>
-<body>
-  <div class="card">
-    <div class="cake">🎂</div>
-    <div class="date" data-editable="true">25 DECEMBER 2026</div>
-    <h1 data-editable="true">Happy Birthday!</h1>
-    <p data-editable="true">ပျော်ရွှင်ဖွယ် မွေးနေ့လေးဖြစ်ပါစေ။ စိတ်၏ချမ်းသာခြင်း၊ ကိုယ်၏ကျန်းမာခြင်းများနှင့် ပြည့်စုံပါစေ။</p>
-    <button class="wish-btn" onclick="document.getElementById('w').style.display='block'">✨ ဆုတောင်းဖွင့်ကြည့်မယ်</button>
-    <div id="w" class="msg" data-editable="true">🎉 မင်းရဲ့ အိပ်မက်အားလုံး အကောင်အထည်ပေါ်ပါစေ!</div>
-  </div>
-</body>
-</html>`
-      },
-      {
-        id: 'tpl-bio-03',
-        title: 'Sky Glass Digital Bio',
-        category: 'Bio',
-        price: 2500,
-        uploadedBy: OWNER_EMAIL,
-        createdAt: '2026-12-25',
-        html: `<!DOCTYPE html>
-<html lang="my">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dbeafe,#e0f2fe,#f0f9ff);font-family:system-ui,-apple-system,sans-serif;padding:20px;color:#0f172a}
-  .card{width:100%;max-width:340px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:28px;padding:28px 22px;text-align:center;box-shadow:0 18px 40px rgba(37,99,235,.12)}
-  .avatar{width:76px;height:76px;border-radius:24px;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 10px 24px rgba(37,99,235,.28)}
-  h1{margin:0;font-size:21px;color:#0f172a}
-  .role{font-size:12px;font-weight:700;color:#2563eb;margin:4px 0 12px}
-  p{font-size:13px;color:#475569;line-height:1.6;margin:0 0 18px}
-  .links{display:flex;flex-direction:column;gap:9px}
-  .link-btn{display:block;padding:11px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;color:#0f172a;font-weight:700;font-size:13px;text-decoration:none}
-</style>
-</head>
-<body>
-  <div class="card">
-    <div class="avatar">✨</div>
-    <h1 data-editable="true">Kyi Khant Kyaw</h1>
-    <div class="role" data-editable="true">Digital Creator • Epostcard MM</div>
-    <p data-editable="true">ချစ်ရသူတွေအတွက် အမှတ်တရ Digital Card လေးတွေ ဖန်တီးပေးနေပါတယ်။</p>
-    <div class="links">
-      <div class="link-btn" data-editable="true">✈️ Telegram: @epostcardmm</div>
-      <div class="link-btn" data-editable="true">🎵 TikTok: @epostcardmm</div>
-      <div class="link-btn" data-editable="true">🌐 Website: epostcard.github.io</div>
-    </div>
-  </div>
-</body>
-</html>`
-      }
-    ];
-
-    const DEFAULT_USERS = [
-      { email: OWNER_EMAIL, name: 'Kyi Khant Kyaw', role: 'owner', createdAt: '2026-12-01' },
-      { email: 'admin@gmail.com', name: 'Admin Mg', role: 'admin', createdAt: '2026-12-10' },
-      { email: 'user@gmail.com', name: 'Su Su', role: 'user', createdAt: '2026-12-20' }
-    ];
-
-    // ==================== STATE MANAGEMENT ====================
+    // ==================== STATE ====================
     let state = {
       lang: 'mm',
-      currentUser: null, // null = Guest (can browse & preview all templates!)
+      currentUser: null,
       activeView: 'store',
       searchQuery: '',
       activeCategory: 'All',
-      users: [...DEFAULT_USERS],
-      templates: [...SAMPLE_TEMPLATES],
+      users: [],
+      templates: [],
       publishedLinks: [],
       orders: []
     };
@@ -891,133 +700,258 @@
       pendingAfterLogin: null
     };
 
-    function loadLocalState() {
+    // ==================== FIREBASE INIT & REAL GOOGLE AUTH ====================
+    function initFirebase() {
       try {
-        const raw = localStorage.getItem(APP_CONFIG.storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.templates)) {
-            state = { ...state, ...parsed };
-            // Ensure primary owner always exists with owner role
-            if (!state.users.some((u) => u.email.toLowerCase() === OWNER_EMAIL)) {
-              state.users.unshift({ email: OWNER_EMAIL, name: 'Kyi Khant Kyaw', role: 'owner', createdAt: '2026-12-01' });
+        if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          fbAuth = firebase.auth();
+          fbDb = firebase.firestore();
+          firebaseReady = true;
+
+          // Handle redirect result (for mobile browsers where popup falls back to redirect)
+          fbAuth.getRedirectResult().catch(() => {});
+
+          // Real Firebase Auth listener
+          fbAuth.onAuthStateChanged(async (fbUser) => {
+            if (fbUser && fbUser.email) {
+              await handleSignedInGoogleUser(fbUser);
+            } else {
+              state.currentUser = null;
+              if (state.activeView !== 'store') state.activeView = 'store';
+              renderAll();
+            }
+          });
+        }
+      } catch (e) {
+        firebaseReady = false;
+      }
+      const dot = document.getElementById('firebase-status-dot');
+      if (dot) {
+        dot.className = firebaseReady
+          ? 'inline-block w-2 h-2 rounded-full bg-emerald-500'
+          : 'inline-block w-2 h-2 rounded-full bg-rose-500';
+      }
+    }
+
+    async function handleSignedInGoogleUser(fbUser) {
+      const email = fbUser.email.trim().toLowerCase();
+      const displayName = fbUser.displayName || email.split('@')[0];
+      const photoURL = fbUser.photoURL || '';
+
+      let role = email === OWNER_EMAIL ? 'owner' : 'user';
+
+      if (fbDb) {
+        try {
+          const userRef = fbDb.collection('store_users').doc(email);
+          const snap = await userRef.get();
+          if (snap.exists && email !== OWNER_EMAIL) {
+            const existingRole = snap.data().role;
+            if (existingRole === 'admin' || existingRole === 'user') {
+              role = existingRole;
             }
           }
-        }
-      } catch (e) {}
+          const userDoc = {
+            email,
+            name: displayName,
+            photoURL,
+            role,
+            lastLoginAt: new Date().toISOString()
+          };
+          if (!snap.exists) userDoc.createdAt = new Date().toISOString().slice(0, 10);
+          await userRef.set(userDoc, { merge: true });
+        } catch (e) {}
+      }
+
+      state.currentUser = { email, name: displayName, photoURL, role };
+      closeLoginModal();
+      await syncFromFirestore();
+      renderAll();
+
+      if (typeof viewerState.pendingAfterLogin === 'function') {
+        const cb = viewerState.pendingAfterLogin;
+        viewerState.pendingAfterLogin = null;
+        cb();
+      }
     }
 
-    function saveLocalState() {
+    async function signInWithGoogle() {
+      const errEl = document.getElementById('login-error-msg');
+      const btnText = document.getElementById('google-signin-text');
+      errEl.classList.add('hidden');
+
+      if (!firebaseReady || !fbAuth) {
+        errEl.textContent = 'Firebase Auth ချိတ်ဆက်မှု မရရှိပါ။ အင်တာနက်စစ်ဆေးပြီး ပြန်စမ်းပါ။';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      btnText.textContent = 'Signing in...';
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+
       try {
-        localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(state));
-      } catch (e) {}
+        await fbAuth.signInWithPopup(provider);
+      } catch (err) {
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            await fbAuth.signInWithRedirect(provider);
+            return;
+          } catch (redirectErr) {
+            errEl.textContent = 'Google Sign-In ကို epostcard.github.io တွင် တိုက်ရိုက်ဖွင့်သုံးပါ။';
+            errEl.classList.remove('hidden');
+          }
+        } else if (code !== 'auth/popup-closed-by-user') {
+          errEl.textContent = err && err.message ? err.message : 'Google Login မအောင်မြင်ပါ။';
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        btnText.textContent = t('google_signin_btn');
+      }
     }
 
-    // ==================== FIRESTORE SYNC ====================
+    async function logout() {
+      if (firebaseReady && fbAuth) {
+        try { await fbAuth.signOut(); } catch (e) {}
+      }
+      state.currentUser = null;
+      state.activeView = 'store';
+      document.getElementById('profile-popover').classList.add('hidden');
+      renderAll();
+      showToast('Logout ထွက်ပြီးပါပြီ', 'info');
+    }
+
+    // ==================== FIRESTORE CHUNKED SAVE / LOAD ====================
+    async function saveDocWithChunks(collectionName, docId, payload) {
+      if (!firebaseReady || !fbDb) return { ok: false, error: 'Firebase not ready' };
+      try {
+        const html = String(payload.html || '');
+        const docRef = fbDb.collection(collectionName).doc(docId);
+
+        if (html.length <= APP_CONFIG.chunkSize) {
+          await docRef.set({ ...payload, html, isChunked: false, chunkCount: 0 });
+          return { ok: true };
+        }
+
+        const totalChunks = Math.ceil(html.length / APP_CONFIG.chunkSize);
+        await docRef.set({ ...payload, html: '', isChunked: true, chunkCount: totalChunks });
+
+        const batch = fbDb.batch();
+        for (let i = 0; i < totalChunks; i++) {
+          const part = html.slice(i * APP_CONFIG.chunkSize, (i + 1) * APP_CONFIG.chunkSize);
+          batch.set(docRef.collection('chunks').doc(`html_${i}`), { index: i, part: 'html', data: part });
+        }
+        await batch.commit();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err && err.message ? err.message : 'Firestore write failed' };
+      }
+    }
+
+    async function resolveChunkedHtml(collectionName, docId, docData) {
+      if (!docData || !docData.isChunked || !fbDb) return docData ? docData.html || '' : '';
+      try {
+        const snap = await fbDb.collection(collectionName).doc(docId).collection('chunks').get();
+        const parts = snap.docs
+          .map((d) => d.data())
+          .filter((x) => x.part === 'html' || typeof x.data === 'string')
+          .sort((a, b) => (a.index || 0) - (b.index || 0));
+        return parts.map((p) => p.data || '').join('');
+      } catch (e) {
+        return '';
+      }
+    }
+
     async function syncFromFirestore() {
       if (!firebaseReady || !fbDb) return;
       try {
         const [tplSnap, userSnap, linkSnap, ordSnap] = await Promise.all([
           fbDb.collection('store_templates').orderBy('createdAt', 'desc').get().catch(() => null),
           fbDb.collection('store_users').get().catch(() => null),
-          fbDb.collection('published_links').orderBy('createdAt', 'desc').limit(100).get().catch(() => null),
-          fbDb.collection('store_orders').orderBy('createdAt', 'desc').limit(100).get().catch(() => null)
+          fbDb.collection('published_links').orderBy('createdAt', 'desc').limit(80).get().catch(() => null),
+          fbDb.collection('store_orders').orderBy('createdAt', 'desc').limit(80).get().catch(() => null)
         ]);
 
-        if (tplSnap && !tplSnap.empty) {
-          const remoteTemplates = tplSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          const merged = [...remoteTemplates];
-          SAMPLE_TEMPLATES.forEach((st) => {
-            if (!merged.some((m) => m.id === st.id)) merged.push(st);
-          });
-          state.templates = merged;
+        if (tplSnap) {
+          state.templates = await Promise.all(
+            tplSnap.docs.map(async (d) => {
+              const data = d.data();
+              const html = data.isChunked ? await resolveChunkedHtml('store_templates', d.id, data) : data.html;
+              return { id: d.id, ...data, html };
+            })
+          );
         }
 
-        if (userSnap && !userSnap.empty) {
-          const remoteUsers = userSnap.docs.map((d) => d.data());
-          remoteUsers.forEach((ru) => {
-            if (!ru || !ru.email) return;
-            const em = ru.email.toLowerCase();
-            if (em === OWNER_EMAIL) ru.role = 'owner';
-            const idx = state.users.findIndex((x) => x.email.toLowerCase() === em);
-            if (idx >= 0) state.users[idx] = { ...state.users[idx], ...ru };
-            else state.users.push(ru);
+        if (userSnap) {
+          state.users = userSnap.docs.map((d) => {
+            const u = d.data();
+            if (u.email && u.email.toLowerCase() === OWNER_EMAIL) u.role = 'owner';
+            return u;
           });
         }
 
-        if (linkSnap && !linkSnap.empty) {
-          state.publishedLinks = linkSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (linkSnap) {
+          state.publishedLinks = await Promise.all(
+            linkSnap.docs.map(async (d) => {
+              const data = d.data();
+              const html = data.isChunked ? await resolveChunkedHtml('published_links', d.id, data) : data.html;
+              return { id: d.id, ...data, html };
+            })
+          );
         }
 
-        if (ordSnap && !ordSnap.empty) {
+        if (ordSnap) {
           state.orders = ordSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
         }
 
-        saveLocalState();
         renderAll();
-      } catch (e) {
-        // Silent fallback to local state when offline or restricted
+      } catch (e) {}
+    }
+
+    async function toggleAdminRole(email) {
+      if (!state.currentUser || state.currentUser.role !== 'owner') {
+        showToast('Owner တစ်ဦးတည်းသာ Role ပြောင်းလဲနိုင်ပါသည်', 'error');
+        return;
       }
-    }
+      const em = email.toLowerCase();
+      if (em === OWNER_EMAIL) return;
+      const target = state.users.find((u) => (u.email || '').toLowerCase() === em);
+      if (!target) return;
 
-    async function saveTemplateToFirestore(tpl) {
-      if (!firebaseReady || !fbDb) return;
-      try {
-        await fbDb.collection('store_templates').doc(tpl.id).set(tpl);
-      } catch (e) {}
-    }
-
-    async function deleteTemplateFromFirestore(id) {
-      if (!firebaseReady || !fbDb) return;
-      try {
-        await fbDb.collection('store_templates').doc(id).delete();
-      } catch (e) {}
-    }
-
-    async function saveUserToFirestore(user) {
-      if (!firebaseReady || !fbDb) return;
-      try {
-        await fbDb.collection('store_users').doc(user.email.toLowerCase()).set(user, { merge: true });
-      } catch (e) {}
-    }
-
-    async function savePublishedLinkToFirestore(linkObj) {
-      if (!firebaseReady || !fbDb) return false;
-      try {
-        await fbDb.collection('published_links').doc(linkObj.slug).set(linkObj);
-        return true;
-      } catch (e) {
-        return false;
+      target.role = target.role === 'admin' ? 'user' : 'admin';
+      if (fbDb) {
+        try {
+          await fbDb.collection('store_users').doc(em).set({ role: target.role }, { merge: true });
+        } catch (e) {}
       }
-    }
-
-    async function saveOrderToFirestore(orderObj) {
-      if (!firebaseReady || !fbDb) return;
-      try {
-        await fbDb.collection('store_orders').doc(orderObj.id).set(orderObj, { merge: true });
-      } catch (e) {}
+      renderRolesView();
+      showToast(
+        target.role === 'admin'
+          ? `${target.email} ကို Admin ခန့်အပ်ပြီးပါပြီ`
+          : `${target.email} ကို User အဖြစ် ပြန်ပြောင်းပြီးပါပြီ`,
+        'success'
+      );
     }
 
     // ==================== I18N ====================
     const I18N = {
       mm: {
         login_title: 'Gmail ဖြင့် ဝင်ရောက်ပါ',
-        google_signin_btn: 'Google Account (Gmail) ဖြင့် ဝင်မယ်',
-        gmail_label: 'Gmail လိပ်စာ',
-        name_label: 'အမည် (Optional)',
-        gmail_btn: 'Gmail ဖြင့် Login ဝင်မယ်',
-        quick_demo: 'အမြန်စမ်းသပ်ရန် Account များ (3 Roles)',
+        login_sub: 'Order တင်ရန်၊ Link ထုတ်ရန် သို့မဟုတ် Admin/Owner စီမံခန့်ခွဲရန် သင်၏ Google Account ဖြင့် Login ဝင်ပါ။',
+        google_signin_btn: 'Continue with Google (Gmail)',
         upload_html: 'HTML တင်မယ်',
         login_btn: 'Gmail Login',
-        switch_account: 'Account ပြောင်းသုံးမယ်',
         logout: 'ထွက်မယ် (Logout)',
-        no_templates: 'Template မတွေ့ပါ',
-        no_templates_sub: 'ရှာဖွေမှုကို ပြောင်းကြည့်ပါ သို့မဟုတ် Owner အနေဖြင့် HTML ဖိုင်အသစ်တင်ပါ။',
+        no_templates: 'Template မရှိသေးပါ',
+        no_templates_sub: 'Owner အနေဖြင့် Gmail ဝင်ပြီး HTML ဖိုင်အသစ်များ တင်နိုင်ပါသည်။',
         my_links_title: 'ထုတ်ထားသော Link များ',
-        my_links_sub: 'Edit လုပ်ပြီး ထုတ်ထားသည့် http://epostcard.github.io/slug/ Link များကို ဤနေရာတွင် ပြန်ကြည့်နိုင်ပါသည်။',
+        my_links_sub: 'Edit လုပ်ပြီး ထုတ်ထားသည့် https://epostcard.github.io/slug/ Link နှင့် Preview များကို ကြည့်နိုင်ပါသည်။',
         orders_title: 'Order မှတ်တမ်းများ',
         roles_title: 'User & Admin Role စီမံခန့်ခွဲမှု',
-        roles_sub: 'Owner တစ်ဦးတည်းသာ User များကို Admin ခန့်အပ်ခြင်း / ပြန်ဖြုတ်ခြင်း ပြုလုပ်နိုင်ပါသည်။',
+        roles_sub: 'Gmail ဖြင့် Login ဝင်ထားသော User များကို Owner မှ Admin ခန့်အပ်နိုင်ပါသည်။',
         upload_modal_title: 'HTML Template တင်မယ်',
         dropzone_text: 'HTML ဖိုင်ရွေးပါ သို့မဟုတ် ဤနေရာသို့ ဆွဲထည့်ပါ',
         tpl_name_label: 'Template အမည်',
@@ -1033,22 +967,18 @@
       },
       en: {
         login_title: 'Sign in with Gmail',
+        login_sub: 'Sign in with your Google Account to place orders, generate links, or manage roles.',
         google_signin_btn: 'Continue with Google (Gmail)',
-        gmail_label: 'Gmail Address',
-        name_label: 'Display Name (Optional)',
-        gmail_btn: 'Sign in with Gmail',
-        quick_demo: 'Quick Demo Accounts (3 Roles)',
         upload_html: 'Upload HTML',
         login_btn: 'Gmail Login',
-        switch_account: 'Switch Account',
         logout: 'Logout',
-        no_templates: 'No templates found',
-        no_templates_sub: 'Try another search term or upload a new HTML template as Owner.',
+        no_templates: 'No templates yet',
+        no_templates_sub: 'Sign in as Owner to upload HTML templates.',
         my_links_title: 'Generated Shareable Links',
-        my_links_sub: 'Revisit, copy, or open your generated http://epostcard.github.io/slug/ links.',
+        my_links_sub: 'Revisit, preview, copy, or open your https://epostcard.github.io/slug/ links.',
         orders_title: 'Orders Management',
         roles_title: 'User & Admin Role Management',
-        roles_sub: 'Only Owner can promote Users to Admin or demote Admins back to User.',
+        roles_sub: 'Owner can promote signed-in Users to Admin or demote Admins back to User.',
         upload_modal_title: 'Upload HTML Template',
         dropzone_text: 'Choose HTML files or drag & drop here',
         tpl_name_label: 'Template Name',
@@ -1093,7 +1023,7 @@
         div.style.opacity = '0';
         div.style.transition = 'opacity 0.25s ease';
         setTimeout(() => div.remove(), 250);
-      }, 2600);
+      }, 2800);
     }
 
     function copyText(text, btnEl) {
@@ -1143,10 +1073,9 @@
         .replace(/"/g, '&quot;');
     }
 
-    // ==================== AUTH & ROLES ====================
     function openLoginModal(afterLoginCallback = null) {
       viewerState.pendingAfterLogin = afterLoginCallback;
-      renderQuickLoginList();
+      document.getElementById('login-error-msg').classList.add('hidden');
       document.getElementById('login-modal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -1155,143 +1084,14 @@
       document.getElementById('login-modal').classList.add('hidden');
     }
 
-    async function loginWithGooglePopup() {
-      if (!firebaseReady || !fbAuth) {
-        showToast('အောက်ပါ Gmail လိပ်စာဖြင့် ဝင်ရောက်ပါ', 'info');
-        return;
-      }
-      try {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        const result = await fbAuth.signInWithPopup(provider);
-        if (result && result.user && result.user.email) {
-          await loginWithGmail(result.user.email, result.user.displayName || '');
-        }
-      } catch (err) {
-        showToast('Google Popup မရပါက အောက်တွင် Gmail ရိုက်ထည့်ဝင်နိုင်ပါသည်', 'info');
-      }
-    }
-
-    async function loginWithGmail(email, customName = '') {
-      const cleanEmail = email.trim().toLowerCase();
-      if (!cleanEmail.endsWith('@gmail.com')) {
-        showToast('Gmail (@gmail.com) လိပ်စာဖြင့်သာ ဝင်ရောက်နိုင်ပါသည်', 'error');
-        return;
-      }
-
-      const assignedRole = cleanEmail === OWNER_EMAIL ? 'owner' : 'user';
-      let user = state.users.find((u) => u.email.toLowerCase() === cleanEmail);
-      if (!user) {
-        const defaultName = customName.trim() || cleanEmail.split('@')[0];
-        user = {
-          email: cleanEmail,
-          name: defaultName,
-          role: assignedRole,
-          createdAt: new Date().toISOString().slice(0, 10)
-        };
-        state.users.push(user);
-      } else {
-        if (cleanEmail === OWNER_EMAIL) user.role = 'owner';
-        if (customName.trim()) user.name = customName.trim();
-      }
-
-      state.currentUser = { ...user };
-      saveLocalState();
-      saveUserToFirestore(user);
-      closeLoginModal();
-      renderAll();
-      showToast(`${user.name} (${user.role.toUpperCase()}) အဖြစ် ဝင်ရောက်ပြီးပါပြီ`, 'success');
-
-      if (typeof viewerState.pendingAfterLogin === 'function') {
-        const cb = viewerState.pendingAfterLogin;
-        viewerState.pendingAfterLogin = null;
-        cb();
-      }
-    }
-
-    function logout() {
-      if (firebaseReady && fbAuth) {
-        fbAuth.signOut().catch(() => {});
-      }
-      state.currentUser = null;
-      state.activeView = 'store';
-      saveLocalState();
-      document.getElementById('profile-popover').classList.add('hidden');
-      renderAll();
-      showToast('Logout ထွက်ပြီးပါပြီ (Guest အဖြစ် ဆက်ကြည့်နိုင်သည်)', 'info');
-    }
-
-    function syncCurrentUserRole() {
-      if (!state.currentUser) return;
-      const em = state.currentUser.email.toLowerCase();
-      const latest = state.users.find((u) => u.email.toLowerCase() === em);
-      if (latest) {
-        if (em === OWNER_EMAIL) latest.role = 'owner';
-        state.currentUser = { ...latest };
-      }
-    }
-
-    function toggleAdminRole(email) {
-      if (!state.currentUser || state.currentUser.role !== 'owner') {
-        showToast('Owner တစ်ဦးတည်းသာ Role ပြောင်းလဲနိုင်ပါသည်', 'error');
-        return;
-      }
-      const em = email.toLowerCase();
-      if (em === OWNER_EMAIL) return;
-      const target = state.users.find((u) => u.email.toLowerCase() === em);
-      if (!target || target.role === 'owner') return;
-
-      target.role = target.role === 'admin' ? 'user' : 'admin';
-      saveLocalState();
-      saveUserToFirestore(target);
-      renderRolesView();
-      renderProfilePopover();
-      renderQuickLoginList();
-      showToast(
-        target.role === 'admin'
-          ? `${target.email} ကို Admin ခန့်အပ်ပြီးပါပြီ`
-          : `${target.email} ကို User အဖြစ် ပြန်ပြောင်းပြီးပါပြီ`,
-        'success'
-      );
-    }
-
     // ==================== RENDERING ====================
     function renderAll() {
-      syncCurrentUserRole();
       applyTranslations();
       renderHeader();
       renderNavigation();
       if (state.currentUser) renderProfilePopover();
-      switchView(state.activeView, false);
+      switchView(state.activeView);
       lucide.createIcons();
-    }
-
-    function renderQuickLoginList() {
-      const list = document.getElementById('quick-login-list');
-      if (!list) return;
-      const demoEmails = [OWNER_EMAIL, 'admin@gmail.com', 'user@gmail.com'];
-      const accounts = demoEmails
-        .map((em) => state.users.find((u) => u.email.toLowerCase() === em))
-        .filter(Boolean);
-
-      list.innerHTML = accounts
-        .map(
-          (u) => `
-          <button type="button" data-quick-email="${escapeHtml(u.email)}" class="quick-login-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-white/85 hover:bg-white border border-slate-200/80 text-left transition active:scale-[0.99]">
-            <div class="min-w-0 pr-2">
-              <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(u.name)}</div>
-              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(u.email)}</div>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase border shrink-0 ${roleBadgeClass(u.role)}">${escapeHtml(u.role)}</span>
-          </button>
-        `
-        )
-        .join('');
-
-      list.querySelectorAll('.quick-login-item').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          loginWithGmail(btn.getAttribute('data-quick-email'));
-        });
-      });
     }
 
     function renderHeader() {
@@ -1315,7 +1115,18 @@
       profileBtn.classList.remove('hidden');
       profileBtn.classList.add('flex');
 
-      document.getElementById('user-avatar').textContent = (u.name || u.email)[0].toUpperCase();
+      const photoEl = document.getElementById('user-photo');
+      const avatarEl = document.getElementById('user-avatar');
+      if (u.photoURL) {
+        photoEl.src = u.photoURL;
+        photoEl.classList.remove('hidden');
+        avatarEl.classList.add('hidden');
+      } else {
+        photoEl.classList.add('hidden');
+        avatarEl.classList.remove('hidden');
+        avatarEl.textContent = (u.name || u.email)[0].toUpperCase();
+      }
+
       document.getElementById('user-display-name').textContent = u.name;
       document.getElementById('user-role-badge').textContent = u.role.toUpperCase();
 
@@ -1372,37 +1183,12 @@
       const pill = document.getElementById('pop-role-pill');
       pill.textContent = u.role.toUpperCase();
       pill.className = `inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${roleBadgeClass(u.role)}`;
-
-      const list = document.getElementById('popover-switch-list');
-      list.innerHTML = state.users
-        .slice(0, 5)
-        .map(
-          (acc) => `
-          <button type="button" data-switch-email="${escapeHtml(acc.email)}" class="switch-acc-btn w-full px-2.5 py-1.5 rounded-xl text-left text-xs flex items-center justify-between hover:bg-slate-100/80 transition ${acc.email === u.email ? 'bg-blue-50/80 font-bold text-blue-700' : 'text-slate-700'}">
-            <span class="truncate pr-2">${escapeHtml(acc.email)}</span>
-            <span class="text-[10px] font-bold uppercase opacity-75 shrink-0">${escapeHtml(acc.role)}</span>
-          </button>
-        `
-        )
-        .join('');
-
-      list.querySelectorAll('.switch-acc-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.getElementById('profile-popover').classList.add('hidden');
-          loginWithGmail(btn.getAttribute('data-switch-email'));
-        });
-      });
     }
 
-    function switchView(viewId, persist = true) {
-      if (!state.currentUser && viewId !== 'store') {
-        viewId = 'store';
-      }
-      if (viewId === 'roles' && (!state.currentUser || state.currentUser.role !== 'owner')) {
-        viewId = 'store';
-      }
+    function switchView(viewId) {
+      if (!state.currentUser && viewId !== 'store') viewId = 'store';
+      if (viewId === 'roles' && (!state.currentUser || state.currentUser.role !== 'owner')) viewId = 'store';
       state.activeView = viewId;
-      if (persist) saveLocalState();
 
       ['store', 'links', 'orders', 'roles'].forEach((v) => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewId);
@@ -1444,7 +1230,7 @@
       const q = state.searchQuery.trim().toLowerCase();
       const filtered = state.templates.filter((tpl) => {
         const matchCat = state.activeCategory === 'All' || tpl.category === state.activeCategory;
-        const matchQ = !q || tpl.title.toLowerCase().includes(q) || (tpl.category || '').toLowerCase().includes(q);
+        const matchQ = !q || (tpl.title || '').toLowerCase().includes(q) || (tpl.category || '').toLowerCase().includes(q);
         return matchCat && matchQ;
       });
 
@@ -1493,7 +1279,7 @@
         const card = grid.querySelector(`[data-open-tpl="${CSS.escape(tpl.id)}"]`);
         if (!card) return;
         const iframe = card.querySelector('iframe');
-        if (iframe) iframe.srcdoc = tpl.html;
+        if (iframe) iframe.srcdoc = tpl.html || '';
         card.addEventListener('click', (e) => {
           if (e.target.closest('.delete-tpl-btn')) return;
           openTemplateViewer(tpl.id);
@@ -1501,12 +1287,13 @@
       });
 
       grid.querySelectorAll('.delete-tpl-btn').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const id = btn.getAttribute('data-delete-tpl');
           state.templates = state.templates.filter((x) => x.id !== id);
-          saveLocalState();
-          deleteTemplateFromFirestore(id);
+          if (fbDb) {
+            try { await fbDb.collection('store_templates').doc(id).delete(); } catch (err) {}
+          }
           renderStorefront();
           showToast('Template ကို ဖျက်ပြီးပါပြီ', 'info');
         });
@@ -1517,19 +1304,17 @@
     }
 
     function scalePreviewIframes() {
-      document.querySelectorAll('.preview-viewport').forEach((box) => {
+      document.querySelectorAll('.preview-viewport, .link-preview-viewport').forEach((box) => {
         const iframe = box.querySelector('.preview-iframe-scale');
         if (!iframe) return;
         const w = box.clientWidth;
-        if (w > 0) {
-          iframe.style.transform = `scale(${w / 390})`;
-        }
+        if (w > 0) iframe.style.transform = `scale(${w / 390})`;
       });
     }
 
     window.addEventListener('resize', scalePreviewIframes);
 
-    // ==================== TEMPLATE VIEWER + UNIVERSAL INLINE EDIT ====================
+    // ==================== TEMPLATE VIEWER + INLINE EDIT ====================
     function openTemplateViewer(templateId) {
       const tpl = state.templates.find((x) => x.id === templateId);
       if (!tpl) return;
@@ -1543,16 +1328,13 @@
       document.getElementById('template-viewer').classList.remove('hidden');
       document.getElementById('inline-edit-drawer').classList.add('hidden');
 
-      const iframe = document.getElementById('viewer-iframe');
-      iframe.srcdoc = tpl.html;
-
+      document.getElementById('viewer-iframe').srcdoc = tpl.html || '';
       updateViewerModeUI();
       lucide.createIcons();
     }
 
     function closeTemplateViewer() {
-      const iframe = document.getElementById('viewer-iframe');
-      iframe.srcdoc = 'about:blank';
+      document.getElementById('viewer-iframe').srcdoc = 'about:blank';
       document.getElementById('template-viewer').classList.add('hidden');
       document.getElementById('inline-edit-drawer').classList.add('hidden');
       viewerState.template = null;
@@ -1571,9 +1353,7 @@
       document.getElementById('viewer-edit-hint').classList.toggle('hidden', !isEdit);
       document.getElementById('viewer-preview-dock').classList.toggle('hidden', isEdit);
       document.getElementById('viewer-edit-dock').classList.toggle('hidden', !isEdit);
-      if (!isEdit) {
-        document.getElementById('inline-edit-drawer').classList.add('hidden');
-      }
+      if (!isEdit) document.getElementById('inline-edit-drawer').classList.add('hidden');
     }
 
     function setViewerEditMode(editing) {
@@ -1726,19 +1506,23 @@
         return;
       }
 
-      container.innerHTML = visibleLinks
-        .slice()
-        .reverse()
+      const ordered = visibleLinks.slice();
+      container.innerHTML = ordered
         .map(
           (l) => `
-          <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3">
+          <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3" data-link-card="${escapeHtml(l.id)}">
+            <div class="link-preview-viewport cursor-pointer" data-open-link="${escapeHtml(l.id)}">
+              <iframe class="preview-iframe-scale" sandbox="allow-scripts" loading="lazy" title="${escapeHtml(l.title)}"></iframe>
+              <div class="preview-click-shield flex items-end justify-between p-2">
+                <span class="px-2 py-0.5 rounded-lg bg-emerald-600/90 text-white text-[10px] font-bold">LIVE PREVIEW</span>
+              </div>
+            </div>
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.title)}</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ACTIVE</span>
               </div>
-              <div class="text-xs font-bold text-blue-600 truncate">${escapeHtml(buildShareUrl(l.slug))}</div>
-              <div class="text-[11px] font-medium text-slate-500 truncate">Preview: ${escapeHtml(buildPreviewUrl(l.slug))}</div>
+              <a href="${escapeHtml(buildShareUrl(l.slug))}" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-blue-600 hover:underline truncate">${escapeHtml(buildShareUrl(l.slug))}</a>
               <div class="text-[11px] text-slate-400">By ${escapeHtml(l.ownerEmail)} • ${escapeHtml(l.createdAt)}</div>
             </div>
             <div class="flex items-center gap-2">
@@ -1753,6 +1537,14 @@
         )
         .join('');
 
+      ordered.forEach((l) => {
+        const card = container.querySelector(`[data-link-card="${CSS.escape(l.id)}"]`);
+        if (card) {
+          const iframe = card.querySelector('iframe');
+          if (iframe) iframe.srcdoc = l.html || '';
+        }
+      });
+
       container.querySelectorAll('[data-copy-link]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const item = state.publishedLinks.find((x) => x.id === btn.getAttribute('data-copy-link'));
@@ -1760,9 +1552,9 @@
         });
       });
 
-      container.querySelectorAll('[data-open-link]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = state.publishedLinks.find((x) => x.id === btn.getAttribute('data-open-link'));
+      container.querySelectorAll('[data-open-link]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const item = state.publishedLinks.find((x) => x.id === el.getAttribute('data-open-link'));
           if (item) openPublishedLink(item);
         });
       });
@@ -1773,11 +1565,14 @@
           if (item) downloadHtmlFile(item.html, `${item.slug}.html`);
         });
       });
+
+      requestAnimationFrame(scalePreviewIframes);
+      lucide.createIcons();
     }
 
     function openPublishedLink(linkObj) {
       document.getElementById('pub-url-bar').textContent = buildShareUrl(linkObj.slug);
-      document.getElementById('published-iframe').srcdoc = linkObj.html;
+      document.getElementById('published-iframe').srcdoc = linkObj.html || '';
       document.getElementById('published-viewer').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -1823,8 +1618,6 @@
       };
 
       container.innerHTML = list
-        .slice()
-        .reverse()
         .map(
           (o) => `
           <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1851,14 +1644,15 @@
         .join('');
 
       container.querySelectorAll('.order-action-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-order-id');
           const act = btn.getAttribute('data-order-act');
           const ord = state.orders.find((x) => x.id === id);
           if (ord) {
             ord.status = act;
-            saveLocalState();
-            saveOrderToFirestore(ord);
+            if (fbDb) {
+              try { await fbDb.collection('store_orders').doc(ord.id).set({ status: act }, { merge: true }); } catch (e) {}
+            }
             renderOrdersView();
             showToast(`Order ကို ${act.toUpperCase()} လုပ်ပြီးပါပြီ`, act === 'approved' ? 'success' : 'info');
           }
@@ -1868,19 +1662,25 @@
 
     function renderRolesView() {
       const container = document.getElementById('roles-list');
+      if (state.users.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">Gmail ဖြင့် ဝင်ထားသော User မရှိသေးပါ</div>`;
+        return;
+      }
+
       container.innerHTML = state.users
         .map((u) => {
-          const isOwner = u.role === 'owner' || u.email.toLowerCase() === OWNER_EMAIL;
+          const em = (u.email || '').toLowerCase();
+          const isOwner = u.role === 'owner' || em === OWNER_EMAIL;
           const isAdmin = u.role === 'admin';
           return `
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/85 border border-slate-200/80">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
-                  ${escapeHtml((u.name || u.email)[0].toUpperCase())}
+                  ${escapeHtml((u.name || u.email || 'U')[0].toUpperCase())}
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name)}</span>
+                    <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name || u.email)}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${roleBadgeClass(isOwner ? 'owner' : u.role)}">${escapeHtml(isOwner ? 'owner' : u.role)}</span>
                   </div>
                   <div class="text-xs text-slate-500 truncate">${escapeHtml(u.email)}</div>
@@ -1909,20 +1709,17 @@
       });
     }
 
-    // Check URL ?preview=<slug> so Preview Links open directly
     async function checkUrlPreviewParam() {
       try {
         const params = new URLSearchParams(window.location.search);
         const slug = params.get('preview');
-        if (!slug) return;
+        if (!slug || !firebaseReady || !fbDb) return;
 
-        let found = state.publishedLinks.find((l) => l.slug === slug);
-        if (!found && firebaseReady && fbDb) {
-          const doc = await fbDb.collection('published_links').doc(slug).get();
-          if (doc.exists) found = doc.data();
-        }
-        if (found) {
-          openPublishedLink(found);
+        const doc = await fbDb.collection('published_links').doc(slug).get();
+        if (doc.exists) {
+          const data = doc.data();
+          const html = data.isChunked ? await resolveChunkedHtml('published_links', slug, data) : data.html;
+          openPublishedLink({ id: slug, ...data, html });
         } else {
           showToast('Preview Link ကို ရှာမတွေ့ပါ', 'error');
         }
@@ -1931,28 +1728,16 @@
 
     // ==================== EVENT LISTENERS ====================
     function bindEvents() {
-      // Login Modal Open/Close
       document.getElementById('header-login-btn').addEventListener('click', () => openLoginModal());
       document.getElementById('close-login-modal').addEventListener('click', closeLoginModal);
-      document.getElementById('google-popup-btn').addEventListener('click', loginWithGooglePopup);
+      document.getElementById('google-signin-btn').addEventListener('click', signInWithGoogle);
 
-      document.getElementById('gmail-login-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        loginWithGmail(
-          document.getElementById('gmail-input').value,
-          document.getElementById('name-input').value
-        );
-      });
-
-      // Language toggle
       document.getElementById('lang-toggle-btn').addEventListener('click', () => {
         state.lang = state.lang === 'mm' ? 'en' : 'mm';
-        saveLocalState();
         applyTranslations();
         renderNavigation();
       });
 
-      // Profile popover
       document.getElementById('profile-menu-btn').addEventListener('click', (e) => {
         e.stopPropagation();
         document.getElementById('profile-popover').classList.toggle('hidden');
@@ -2039,7 +1824,7 @@
         handleFiles(e.dataTransfer.files);
       });
 
-      document.getElementById('upload-html-form').addEventListener('submit', (e) => {
+      document.getElementById('upload-html-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!state.currentUser || state.currentUser.role !== 'owner') {
           showToast('Owner တစ်ဦးတည်းသာ HTML တင်နိုင်ပါသည်', 'error');
@@ -2049,11 +1834,17 @@
           showToast('HTML ဖိုင် အနည်းဆုံး (၁) ဖိုင် ရွေးပေးပါ', 'error');
           return;
         }
+        const submitBtn = document.getElementById('upload-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Uploading...';
+
         const customTitle = document.getElementById('upload-title').value.trim();
         const price = Number(document.getElementById('upload-price').value) || 0;
         const category = document.getElementById('upload-category').value;
 
-        viewerState.pendingUploadFiles.forEach((f, idx) => {
+        let okCount = 0;
+        for (let idx = 0; idx < viewerState.pendingUploadFiles.length; idx++) {
+          const f = viewerState.pendingUploadFiles[idx];
           const tpl = {
             id: 'tpl-' + Date.now() + '-' + idx,
             title: viewerState.pendingUploadFiles.length === 1 && customTitle ? customTitle : f.title,
@@ -2061,16 +1852,23 @@
             price,
             html: f.html,
             uploadedBy: state.currentUser.email,
-            createdAt: new Date().toISOString().slice(0, 10)
+            createdAt: new Date().toISOString()
           };
+          const res = await saveDocWithChunks('store_templates', tpl.id, tpl);
+          if (res.ok) okCount++;
           state.templates.unshift(tpl);
-          saveTemplateToFirestore(tpl);
-        });
+        }
 
-        saveLocalState();
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Upload Template';
         closeUpload();
         switchView('store');
-        showToast(`${viewerState.pendingUploadFiles.length} HTML Template တင်ပြီးပါပြီ`, 'success');
+        showToast(
+          okCount > 0
+            ? `${okCount} HTML Template တင်ပြီးပါပြီ`
+            : 'Firestore Rules စစ်ပေးပါ (Upload မအောင်မြင်ပါ)',
+          okCount > 0 ? 'success' : 'error'
+        );
       });
 
       // Template Viewer Bottom Dock: Order | Edit | Close
@@ -2102,7 +1900,7 @@
         reader.readAsDataURL(file);
       });
 
-      // Order Modal (Prompt Gmail login if guest)
+      // Order Modal
       const openOrderModal = () => {
         if (!viewerState.template) return;
         document.getElementById('order-tpl-title').textContent = viewerState.template.title;
@@ -2124,7 +1922,7 @@
       document.getElementById('close-order-modal').addEventListener('click', closeOrder);
       document.getElementById('cancel-order-btn').addEventListener('click', closeOrder);
 
-      document.getElementById('order-form').addEventListener('submit', (e) => {
+      document.getElementById('order-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!viewerState.template || !state.currentUser) return;
         const ord = {
@@ -2138,14 +1936,15 @@
           status: 'pending',
           createdAt: new Date().toISOString().slice(0, 10)
         };
-        state.orders.push(ord);
-        saveLocalState();
-        saveOrderToFirestore(ord);
+        state.orders.unshift(ord);
+        if (fbDb) {
+          try { await fbDb.collection('store_orders').doc(ord.id).set(ord); } catch (err) {}
+        }
         closeOrder();
         showToast('Order တင်ပြီးပါပြီ! Orders tab တွင် ကြည့်နိုင်ပါသည်', 'success');
       });
 
-      // Generate Shareable Link Modal (Prompt Gmail login if guest)
+      // Generate Shareable Link Modal
       const openLinkModal = () => {
         if (!viewerState.template) return;
         const baseSlug = viewerState.template.title
@@ -2176,7 +1975,7 @@
         if (!state.currentUser) return;
         const btn = document.getElementById('submit-generate-link-btn');
         btn.disabled = true;
-        btn.textContent = 'Saving...';
+        btn.textContent = 'Saving to Firebase...';
 
         const rawSlug = document.getElementById('link-slug-input').value.trim().toLowerCase();
         const cleanSlug = rawSlug.replace(/[^a-z0-9-_]/g, '-') || 'card-' + Date.now();
@@ -2192,20 +1991,47 @@
           createdAt: new Date().toISOString().slice(0, 10)
         };
 
+        const cloudRes = await saveDocWithChunks('published_links', cleanSlug, newLink);
+
         state.publishedLinks = state.publishedLinks.filter((x) => x.slug !== cleanSlug);
-        state.publishedLinks.push(newLink);
+        state.publishedLinks.unshift(newLink);
         viewerState.lastGeneratedLink = newLink;
-        saveLocalState();
-        await savePublishedLinkToFirestore(newLink);
 
         btn.disabled = false;
         btn.textContent = 'Link ဖန်တီးမယ်';
 
-        document.getElementById('generated-url-text').textContent = buildShareUrl(cleanSlug);
-        document.getElementById('generated-preview-url-text').textContent = buildPreviewUrl(cleanSlug);
+        const statusBox = document.getElementById('link-cloud-status');
+        if (cloudRes.ok) {
+          statusBox.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2';
+          statusBox.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i><span>Firebase တွင် သိမ်းပြီးပါပြီ! Link ကို ချက်ချင်း ဖွင့်ကြည့်နိုင်ပါသည်။</span>';
+        } else {
+          statusBox.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2';
+          statusBox.innerHTML = '<i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span>Firestore Rules ခွင့်မပြုသေးပါ — Firebase Console တွင် Rules စစ်ပေးပါ။</span>';
+        }
+
+        const shareUrl = buildShareUrl(cleanSlug);
+        const previewUrl = buildPreviewUrl(cleanSlug);
+
+        const urlEl = document.getElementById('generated-url-text');
+        urlEl.textContent = shareUrl;
+        urlEl.href = shareUrl;
+
+        const prevEl = document.getElementById('generated-preview-url-text');
+        prevEl.textContent = previewUrl;
+        prevEl.href = previewUrl;
+
+        document.getElementById('modal-live-preview-iframe').srcdoc = editedHtml;
+
         document.getElementById('generate-link-form').classList.add('hidden');
         document.getElementById('generated-link-result').classList.remove('hidden');
+        requestAnimationFrame(scalePreviewIframes);
         lucide.createIcons();
+      });
+
+      document.getElementById('modal-live-preview-box').addEventListener('click', () => {
+        if (!viewerState.lastGeneratedLink) return;
+        closeLinkModal();
+        openPublishedLink(viewerState.lastGeneratedLink);
       });
 
       document.getElementById('copy-generated-link-btn').addEventListener('click', (e) => {
@@ -2231,15 +2057,15 @@
         document.getElementById('published-viewer').classList.add('hidden');
       });
 
-      // Add User in Roles tab (Owner only)
-      document.getElementById('add-user-role-form').addEventListener('submit', (e) => {
+      // Owner: Add User Gmail directly in Roles tab
+      document.getElementById('add-user-role-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const em = document.getElementById('new-user-gmail').value.trim().toLowerCase();
         if (!em.endsWith('@gmail.com')) {
           showToast('Gmail (@gmail.com) လိပ်စာ ထည့်ပေးပါ', 'error');
           return;
         }
-        if (state.users.some((u) => u.email.toLowerCase() === em)) {
+        if (state.users.some((u) => (u.email || '').toLowerCase() === em)) {
           showToast('ဤ Gmail သည် စာရင်းထဲတွင် ရှိပြီးသားဖြစ်ပါသည်', 'info');
           return;
         }
@@ -2251,16 +2077,16 @@
         };
         state.users.push(newUser);
         document.getElementById('new-user-gmail').value = '';
-        saveLocalState();
-        saveUserToFirestore(newUser);
+        if (fbDb) {
+          try { await fbDb.collection('store_users').doc(em).set(newUser, { merge: true }); } catch (err) {}
+        }
         renderRolesView();
-        showToast(`${em} ကို User အဖြစ် ထည့်ပြီးပါပြီ`, 'success');
+        showToast(`${em} ကို ထည့်ပြီးပါပြီ`, 'success');
       });
     }
 
     // ==================== BOOTSTRAP ====================
     initFirebase();
-    loadLocalState();
     bindEvents();
     renderAll();
     syncFromFirestore();
