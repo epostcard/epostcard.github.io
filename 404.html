@@ -2,33 +2,70 @@
 <html lang="my">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Epostcard Viewer — epostcard.github.io</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Epostcard MM — Special Digital Card</title>
+  <meta name="description" content="သင့်အတွက် အထူးဖန်တီးထားသော Digital Epostcard လေးကို ဖွင့်ကြည့်လိုက်ပါ။" />
+  <meta property="og:title" content="💌 သင့်အတွက် Special Digital Card လေးရောက်နေပါတယ်!" />
+  <meta property="og:description" content="နှိပ်ပြီး ဖွင့်ကြည့်လိုက်ပါ — Epostcard MM (epostcard.github.io)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Epostcard MM" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; font-family: system-ui, -apple-system, sans-serif; background: #eff6ff; color: #0f172a; }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #eff6ff;
+      color: #0f172a;
+    }
     #loader {
-      position: fixed; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
       background: radial-gradient(circle at 15% 15%, #dbeafe, #f8fafc 60%, #e0f2fe);
+      transition: opacity 0.25s ease;
     }
     .spinner {
-      width: 40px; height: 40px; border-radius: 50%;
-      border: 3px solid rgba(37,99,235,0.2); border-top-color: #2563eb;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid rgba(37, 99, 235, 0.2);
+      border-top-color: #2563eb;
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
     .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.04em; color: #0f172a; }
     .brand span { color: #e11d48; }
-    .sub { font-size: 13px; color: #475569; }
+    .sub { font-size: 13px; color: #475569; max-width: 300px; line-height: 1.6; }
     .btn {
-      display: none; margin-top: 8px; padding: 10px 20px; border: 0; border-radius: 12px;
-      background: #2563eb; color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+      display: none;
+      margin-top: 8px;
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
     iframe#card-frame {
-      display: none; width: 100%; height: 100%; border: 0;
+      display: none;
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      background: #fff;
     }
   </style>
 </head>
@@ -39,7 +76,11 @@
     <div class="sub" id="status-text">Loading please wait...</div>
     <button class="btn" id="retry-btn" onclick="loadCard()">Retry</button>
   </div>
-  <iframe id="card-frame" title="Epostcard"></iframe>
+  <iframe
+    id="card-frame"
+    title="Epostcard"
+    sandbox="allow-scripts allow-forms allow-popups allow-modals allow-same-origin"
+  ></iframe>
 
   <script>
     const FIREBASE_CONFIG = {
@@ -64,6 +105,16 @@
       return parts.length > 0 ? decodeURIComponent(parts[parts.length - 1]).trim() : '';
     }
 
+    async function loadHtmlFromDoc(slug, data) {
+      if (!data.isChunked) return data.html || '';
+      const snap = await db.collection('published_links').doc(slug).collection('chunks').get();
+      const parts = snap.docs
+        .map((d) => d.data())
+        .filter((x) => x.part === 'html' || typeof x.data === 'string')
+        .sort((a, b) => (a.index || 0) - (b.index || 0));
+      return parts.map((p) => p.data || '').join('');
+    }
+
     async function loadCard() {
       const statusEl = document.getElementById('status-text');
       const retryBtn = document.getElementById('retry-btn');
@@ -80,7 +131,7 @@
 
       try {
         const doc = await db.collection('published_links').doc(slug).get();
-        if (!doc.exists || !doc.data().html) {
+        if (!doc.exists) {
           spin.style.display = 'none';
           statusEl.textContent = 'Link ကို ရှာမတွေ့ပါ ("' + slug + '")';
           retryBtn.textContent = 'Store သို့ ပြန်သွားမယ်';
@@ -88,14 +139,27 @@
           retryBtn.style.display = 'inline-block';
           return;
         }
+
         const data = doc.data();
-        if (data.title) document.title = data.title;
+        const html = await loadHtmlFromDoc(slug, data);
+        if (!html) {
+          spin.style.display = 'none';
+          statusEl.textContent = 'Card ဒေတာ မတွေ့ပါ';
+          retryBtn.textContent = 'Retry';
+          retryBtn.onclick = loadCard;
+          retryBtn.style.display = 'inline-block';
+          return;
+        }
+
+        if (data.title) document.title = data.title + ' — Epostcard MM';
         const frame = document.getElementById('card-frame');
         frame.onload = () => {
-          document.getElementById('loader').style.display = 'none';
+          const loader = document.getElementById('loader');
+          loader.style.opacity = '0';
+          setTimeout(() => { loader.style.display = 'none'; }, 240);
           frame.style.display = 'block';
         };
-        frame.srcdoc = data.html;
+        frame.srcdoc = html;
       } catch (err) {
         spin.style.display = 'none';
         statusEl.textContent = 'အင်တာနက် ချိတ်ဆက်မှု မအောင်မြင်ပါ။ ပြန်လည်ကြိုးစားပါ။';
