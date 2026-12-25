@@ -296,6 +296,18 @@
         <div id="links-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </section>
 
+      <!-- VIEW 2B: SAVED DRAFTS -->
+      <section id="view-drafts" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900" data-i18n="drafts_title">ခနသိမ်းထားသော Draft များ</h2>
+            <p class="text-xs text-slate-500" data-i18n="drafts_sub">ပြင်လက်စ Template များကို နောက်ခါ ဒီနေရာမှ တိုက်ရိုက်ပြန်ဆက်ပြင်နိုင်ပါသည်။</p>
+          </div>
+          <span id="drafts-count-badge" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">0 Drafts</span>
+        </div>
+        <div id="drafts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
       <!-- VIEW 3: ORDERS MANAGEMENT -->
       <section id="view-orders" class="hidden space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -345,7 +357,7 @@
           </div>
           <div>
             <h3 class="text-base font-extrabold text-slate-900" data-i18n="upload_modal_title">HTML Template တင်မယ်</h3>
-            <p class="text-[11px] text-slate-500">Owner Only • .html ဖိုင်များ တင်နိုင်သည်</p>
+            <p class="text-[11px] text-slate-500">Owner &amp; Admin • .html ဖိုင်များ တင်နိုင်သည်</p>
           </div>
         </div>
         <button id="close-upload-modal" type="button" class="w-8 h-8 rounded-full hover:bg-slate-200/70 flex items-center justify-center text-slate-500">
@@ -357,7 +369,7 @@
         <label
           id="html-dropzone"
           for="html-file-input"
-          class="block border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-6 text-center cursor-pointer transition"
+          class="block border-2 border-dashed border-blue-300 bg-blue-50/50 hover:bg-blue-50 rounded-2xl p-5 text-center cursor-pointer transition"
         >
           <i data-lucide="upload-cloud" class="w-8 h-8 text-blue-500 mx-auto mb-2"></i>
           <div id="dropzone-label" class="text-sm font-bold text-slate-700" data-i18n="dropzone_text">HTML ဖိုင်ရွေးပါ သို့မဟုတ် ဤနေရာသို့ ဆွဲထည့်ပါ</div>
@@ -367,18 +379,19 @@
 
         <div id="selected-files-preview" class="hidden space-y-1.5 bg-white/80 rounded-2xl p-3 border border-slate-200/80 text-xs"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="upload-title" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="tpl_name_label">Template အမည်</label>
+          <input
+            id="upload-title"
+            type="text"
+            placeholder="Auto-fill from file name"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/35"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="upload-title" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="tpl_name_label">Template အမည်</label>
-            <input
-              id="upload-title"
-              type="text"
-              placeholder="Auto-fill from file name"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/35"
-            />
-          </div>
-          <div>
-            <label for="upload-price" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="tpl_price_label">ဈေးနှုန်း (KS)</label>
+            <label for="upload-price" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="tpl_price_label">မူရင်းဈေးနှုန်း (KS)</label>
             <input
               id="upload-price"
               type="number"
@@ -388,20 +401,66 @@
               class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/35"
             />
           </div>
+          <div>
+            <label for="upload-discount" class="block text-xs font-semibold text-slate-600 mb-1">လျှော့ဈေး (% Discount)</label>
+            <input
+              id="upload-discount"
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              placeholder="0"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/35"
+            />
+          </div>
+        </div>
+        <div id="upload-price-preview" class="px-3.5 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/70 text-xs font-bold text-emerald-800 flex items-center justify-between">
+          <span>ရောင်းဈေး:</span>
+          <span id="upload-final-price-text">3,000 KS</span>
         </div>
 
-        <div>
-          <label for="upload-category" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="tpl_cat_label">အမျိုးအစား (Category)</label>
+        <div class="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="upload-edit-days" class="text-xs font-semibold text-slate-700">ထုတ်ပြီးသား Link ပြန်ပြင်နိုင်မည့်ရက် (Days)</label>
+            <span class="text-[10px] font-bold text-slate-500">0 = ပြန်ပြင်ခွင့်မရှိ</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input
+              id="upload-edit-days"
+              type="number"
+              min="0"
+              max="3650"
+              value="7"
+              class="w-24 px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/35"
+            />
+            <div class="flex items-center gap-1 flex-wrap">
+              <button type="button" data-quick-days="0" class="quick-days-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 text-[11px] font-bold text-slate-700 transition">0 ရက်</button>
+              <button type="button" data-quick-days="3" class="quick-days-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 text-[11px] font-bold text-slate-700 transition">3 ရက်</button>
+              <button type="button" data-quick-days="7" class="quick-days-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white border border-blue-600 text-[11px] font-bold transition">7 ရက်</button>
+              <button type="button" data-quick-days="14" class="quick-days-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 text-[11px] font-bold text-slate-700 transition">14 ရက်</button>
+              <button type="button" data-quick-days="30" class="quick-days-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 text-[11px] font-bold text-slate-700 transition">30 ရက်</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="upload-category" class="block text-xs font-semibold text-slate-600" data-i18n="tpl_cat_label">အမျိုးအစား (Category)</label>
           <select
             id="upload-category"
             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/35"
-          >
-            <option value="Love">Love &amp; Romantic</option>
-            <option value="Birthday">Birthday</option>
-            <option value="Anniversary">Anniversary</option>
-            <option value="Bio">Bio &amp; Profile</option>
-            <option value="Other">Other</option>
-          </select>
+          ></select>
+          <div class="flex items-center gap-2">
+            <input
+              id="upload-new-category"
+              type="text"
+              placeholder="Category အသစ်ထည့်မယ် (နောက်ခါ ထပ်ရိုက်စရာမလို)..."
+              class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/35"
+            />
+            <button id="add-category-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition">
+              + သိမ်းမယ်
+            </button>
+          </div>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2">
@@ -433,6 +492,10 @@
       <div id="viewer-edit-hint" class="hidden pointer-events-auto px-3 py-1 rounded-full bg-amber-100/90 backdrop-blur border border-amber-300/70 text-[11px] text-amber-900 font-bold shadow-sm">
         စာသား သို့မဟုတ် ပုံကို နှိပ်ပြီး တိုက်ရိုက်ပြင်ပါ
       </div>
+      <button id="btn-resume-tpl-draft" type="button" class="hidden pointer-events-auto px-3.5 py-1.5 rounded-full bg-indigo-600/95 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-lg flex items-center gap-1.5 transition">
+        <i data-lucide="file-clock" class="w-3.5 h-3.5"></i>
+        <span>သိမ်းထားသော Draft မှ ဆက်ပြင်မယ်</span>
+      </button>
     </div>
 
     <!-- Burmese-Safe Native Inline Text / Image Editor Bar -->
@@ -503,29 +566,37 @@
         </button>
       </div>
 
-      <div id="viewer-edit-dock" class="hidden pointer-events-auto glass rounded-full p-1.5 grid grid-cols-3 gap-2 w-full max-w-md shadow-2xl">
+      <div id="viewer-edit-dock" class="hidden pointer-events-auto glass rounded-full p-1.5 grid grid-cols-4 gap-1.5 w-full max-w-lg shadow-2xl">
         <button
           id="btn-viewer-generate-link"
           type="button"
-          class="py-2.5 px-3 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-md shadow-blue-600/30 transition active:scale-[0.97]"
+          class="py-2.5 px-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-blue-600/30 transition active:scale-[0.97]"
         >
-          <i data-lucide="link-2" class="w-4 h-4"></i>
-          <span data-i18n="generate_link">Link ထုတ်မယ်</span>
+          <i data-lucide="link-2" class="w-3.5 h-3.5 shrink-0"></i>
+          <span id="btn-viewer-generate-link-label" data-i18n="generate_link">Link ထုတ်မယ်</span>
+        </button>
+        <button
+          id="btn-viewer-save-draft"
+          type="button"
+          class="py-2.5 px-2.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 shadow-md shadow-emerald-500/25 transition active:scale-[0.97]"
+        >
+          <i data-lucide="bookmark-check" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>Draft သိမ်း</span>
         </button>
         <button
           id="btn-viewer-back-preview"
           type="button"
-          class="py-2.5 px-3 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.97]"
+          class="py-2.5 px-2.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition active:scale-[0.97]"
         >
-          <i data-lucide="eye" class="w-4 h-4"></i>
+          <i data-lucide="eye" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Preview</span>
         </button>
         <button
           id="btn-viewer-edit-close"
           type="button"
-          class="py-2.5 px-3 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-[0.97]"
+          class="py-2.5 px-2.5 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 transition active:scale-[0.97]"
         >
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <i data-lucide="x" class="w-3.5 h-3.5 shrink-0"></i>
           <span>Close</span>
         </button>
       </div>
@@ -736,6 +807,80 @@
       return out;
     }
 
+    const DEFAULT_CATEGORIES = ['Love', 'Birthday', 'Anniversary', 'Bio', 'Other'];
+    const LS_CATEGORIES_KEY = 'epostcard_saved_categories_v1';
+    const LS_DRAFTS_KEY = 'epostcard_saved_drafts_v1';
+
+    function loadSavedCategoriesLocal() {
+      try {
+        const raw = localStorage.getItem(LS_CATEGORIES_KEY);
+        if (!raw) return DEFAULT_CATEGORIES.slice();
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length) {
+          return Array.from(new Set([...DEFAULT_CATEGORIES, ...arr.map((x) => String(x || '').trim()).filter(Boolean)]));
+        }
+      } catch (e) {}
+      return DEFAULT_CATEGORIES.slice();
+    }
+
+    function saveCategoriesLocal(list) {
+      try {
+        localStorage.setItem(LS_CATEGORIES_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function loadDraftsLocal() {
+      try {
+        const raw = localStorage.getItem(LS_DRAFTS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDraftsLocal(list) {
+      try {
+        localStorage.setItem(LS_DRAFTS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function getDiscountPercent(tpl) {
+      const d = Number(tpl && tpl.discountPercent) || 0;
+      return Math.min(100, Math.max(0, Math.round(d)));
+    }
+
+    function getFinalPrice(tpl) {
+      const base = Math.max(0, Number(tpl && tpl.price) || 0);
+      const disc = getDiscountPercent(tpl);
+      return Math.max(0, Math.round(base * (1 - disc / 100)));
+    }
+
+    function getLinkEditStatus(linkObj) {
+      const days = Number(linkObj && linkObj.editDays);
+      if (!linkObj) return { editable: false, label: 'ပြန်ပြင်ခွင့်မရှိ', badgeClass: 'bg-slate-100 text-slate-500' };
+      if (!days || days <= 0) {
+        return { editable: false, label: 'ပြန်ပြင်ခွင့်မရှိ', badgeClass: 'bg-slate-100 text-slate-500' };
+      }
+      let deadlineMs = 0;
+      if (linkObj.editDeadlineAt) {
+        deadlineMs = new Date(linkObj.editDeadlineAt).getTime();
+      } else if (linkObj.createdAt) {
+        const startMs = new Date(linkObj.createdAt).getTime();
+        if (!isNaN(startMs)) deadlineMs = startMs + days * 86400000;
+      }
+      if (!deadlineMs || isNaN(deadlineMs)) {
+        return { editable: true, label: `ပြန်ပြင်ခွင့် ${days} ရက်`, badgeClass: 'bg-sky-100 text-sky-700' };
+      }
+      const diffMs = deadlineMs - Date.now();
+      if (diffMs <= 0) {
+        return { editable: false, label: 'ပြန်ပြင်ခွင့်ကုန်ပြီ', badgeClass: 'bg-rose-100 text-rose-700' };
+      }
+      const remDays = Math.ceil(diffMs / 86400000);
+      return { editable: true, label: `ပြန်ပြင်ရန် ${remDays} ရက်ကျန်`, badgeClass: 'bg-sky-100 text-sky-700' };
+    }
+
     // ==================== STATE ====================
     let state = {
       lang: 'mm',
@@ -743,6 +888,8 @@
       activeView: 'store',
       searchQuery: '',
       activeCategory: 'All',
+      categories: loadSavedCategoriesLocal(),
+      drafts: loadDraftsLocal(),
       users: [],
       templates: [],
       publishedLinks: [],
@@ -759,6 +906,8 @@
       mode: 'preview',
       selectedEl: null,
       lastGeneratedLink: null,
+      editingLink: null,
+      activeDraftId: null,
       pendingUploadFiles: [],
       pendingAfterLogin: null
     };
@@ -783,7 +932,7 @@
               await handleSignedInGoogleUser(fbUser);
             } else {
               state.currentUser = null;
-              if (state.activeView !== 'store') state.activeView = 'store';
+              if (state.activeView !== 'store' && state.activeView !== 'drafts') state.activeView = 'store';
               renderAll();
             }
           });
@@ -940,16 +1089,25 @@
     async function syncFromFirestore() {
       if (!firebaseReady || !fbDb) return;
       try {
-        const [tplSnap, userSnap, linkSnap, ordSnap, tgSnap] = await Promise.all([
+        const [tplSnap, userSnap, linkSnap, ordSnap, tgSnap, catSnap] = await Promise.all([
           fbDb.collection('store_templates').orderBy('createdAt', 'desc').get().catch(() => null),
           fbDb.collection('store_users').get().catch(() => null),
           fbDb.collection('published_links').orderBy('createdAt', 'desc').limit(80).get().catch(() => null),
           fbDb.collection('store_orders').orderBy('createdAt', 'desc').limit(80).get().catch(() => null),
-          fbDb.collection('store_settings').doc('telegram').get().catch(() => null)
+          fbDb.collection('store_settings').doc('telegram').get().catch(() => null),
+          fbDb.collection('store_settings').doc('categories').get().catch(() => null)
         ]);
 
         if (tgSnap && tgSnap.exists) {
           state.tgSettings = { ...state.tgSettings, ...tgSnap.data() };
+        }
+
+        const mergedCats = new Set([...DEFAULT_CATEGORIES, ...state.categories]);
+        if (catSnap && catSnap.exists && Array.isArray(catSnap.data().list)) {
+          catSnap.data().list.forEach((c) => {
+            const clean = String(c || '').trim();
+            if (clean) mergedCats.add(clean);
+          });
         }
 
         if (tplSnap) {
@@ -957,10 +1115,13 @@
             tplSnap.docs.map(async (d) => {
               const data = d.data();
               const html = data.isChunked ? await resolveChunkedHtml('store_templates', d.id, data) : data.html;
+              if (data.category) mergedCats.add(String(data.category).trim());
               return { id: d.id, ...data, html };
             })
           );
         }
+        state.categories = Array.from(mergedCats);
+        saveCategoriesLocal(state.categories);
 
         if (userSnap) {
           state.users = userSnap.docs.map((d) => {
@@ -1210,14 +1371,17 @@
       document.getElementById('user-display-name').textContent = u.name;
       document.getElementById('user-role-badge').textContent = u.role.toUpperCase();
 
-      if (u.role === 'owner') {
+      if (u.role === 'owner' || u.role === 'admin') {
         uploadBtn.classList.remove('hidden');
         uploadBtn.classList.add('flex');
-        tgBtn.classList.remove('hidden');
-        tgBtn.classList.add('flex');
       } else {
         uploadBtn.classList.add('hidden');
         uploadBtn.classList.remove('flex');
+      }
+      if (u.role === 'owner') {
+        tgBtn.classList.remove('hidden');
+        tgBtn.classList.add('flex');
+      } else {
         tgBtn.classList.add('hidden');
         tgBtn.classList.remove('flex');
       }
@@ -1225,7 +1389,11 @@
 
     function renderNavigation() {
       const role = state.currentUser ? state.currentUser.role : 'guest';
-      const items = [{ id: 'store', label: t('nav_store'), icon: 'layout-grid' }];
+      const myDraftCount = getVisibleDrafts().length;
+      const items = [
+        { id: 'store', label: t('nav_store'), icon: 'layout-grid' },
+        { id: 'drafts', label: myDraftCount > 0 ? `Drafts (${myDraftCount})` : 'Drafts', icon: 'file-clock' }
+      ];
 
       if (role !== 'guest') {
         items.push({ id: 'links', label: t('nav_links'), icon: 'link-2' });
@@ -1270,16 +1438,17 @@
     }
 
     function switchView(viewId) {
-      if (!state.currentUser && viewId !== 'store') viewId = 'store';
+      if (!state.currentUser && viewId !== 'store' && viewId !== 'drafts') viewId = 'store';
       if (viewId === 'roles' && (!state.currentUser || state.currentUser.role !== 'owner')) viewId = 'store';
       state.activeView = viewId;
 
-      ['store', 'links', 'orders', 'roles'].forEach((v) => {
+      ['store', 'drafts', 'links', 'orders', 'roles'].forEach((v) => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewId);
       });
 
       renderNavigation();
       if (viewId === 'store') renderStorefront();
+      if (viewId === 'drafts') renderDraftsView();
       if (viewId === 'links') renderLinksView();
       if (viewId === 'orders') renderOrdersView();
       if (viewId === 'roles') renderRolesView();
@@ -1320,7 +1489,7 @@
 
       const grid = document.getElementById('template-grid');
       const empty = document.getElementById('template-empty');
-      const isOwner = state.currentUser && state.currentUser.role === 'owner';
+      const canManageTpl = state.currentUser && (state.currentUser.role === 'owner' || state.currentUser.role === 'admin');
 
       if (filtered.length === 0) {
         grid.innerHTML = '';
@@ -1330,11 +1499,14 @@
 
       empty.classList.add('hidden');
       grid.innerHTML = filtered
-        .map(
-          (tpl) => `
+        .map((tpl) => {
+          const disc = getDiscountPercent(tpl);
+          const finalPrice = getFinalPrice(tpl);
+          const editDays = Number(tpl.editDays) || 0;
+          return `
           <div class="template-card glass rounded-2xl overflow-hidden cursor-pointer flex flex-col relative group" data-open-tpl="${escapeHtml(tpl.id)}">
             ${
-              isOwner
+              canManageTpl
                 ? `<button type="button" data-delete-tpl="${escapeHtml(tpl.id)}" title="Delete Template" class="delete-tpl-btn absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-rose-600/90 hover:bg-rose-700 text-white flex items-center justify-center shadow-md opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                   </button>`
@@ -1343,20 +1515,27 @@
             <div class="preview-viewport">
               <iframe class="preview-iframe-scale" sandbox="allow-scripts" loading="lazy" title="${escapeHtml(tpl.title)}"></iframe>
               <div class="preview-click-shield"></div>
-              <span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-lg bg-white/90 backdrop-blur text-[10px] font-bold text-slate-700 shadow-sm">${escapeHtml(tpl.category || 'HTML')}</span>
+              <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 flex-wrap max-w-[78%]">
+                <span class="px-2 py-0.5 rounded-lg bg-white/90 backdrop-blur text-[10px] font-bold text-slate-700 shadow-sm">${escapeHtml(tpl.category || 'HTML')}</span>
+                ${disc > 0 ? `<span class="px-1.5 py-0.5 rounded-lg bg-rose-500 text-white text-[10px] font-extrabold shadow-sm">-${disc}%</span>` : ''}
+              </div>
+              ${editDays > 0 ? `<span class="absolute bottom-2 left-2 z-10 px-2 py-0.5 rounded-lg bg-slate-900/70 backdrop-blur text-white text-[10px] font-semibold">ပြန်ပြင်ခွင့် ${editDays} ရက်</span>` : ''}
             </div>
             <div class="p-3 bg-white/80 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(tpl.title)}</div>
-                <div class="text-[11px] font-bold text-blue-600">${formatKS(tpl.price)}</div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-extrabold text-blue-600">${formatKS(finalPrice)}</span>
+                  ${disc > 0 ? `<span class="text-[10px] font-semibold text-slate-400 line-through">${formatKS(tpl.price)}</span>` : ''}
+                </div>
               </div>
               <div class="w-7 h-7 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>
               </div>
             </div>
           </div>
-        `
-        )
+        `;
+        })
         .join('');
 
       filtered.forEach((tpl) => {
@@ -1398,46 +1577,213 @@
 
     window.addEventListener('resize', scalePreviewIframes);
 
-    // ==================== TEMPLATE VIEWER + INLINE EDIT ====================
-    function openTemplateViewer(templateId) {
-      const tpl = state.templates.find((x) => x.id === templateId);
+    // ==================== TEMPLATE VIEWER + INLINE EDIT + DRAFTS ====================
+    function getVisibleDrafts() {
+      const curEmail = state.currentUser ? state.currentUser.email : 'guest';
+      return state.drafts.filter((d) => !d.ownerEmail || d.ownerEmail === 'guest' || d.ownerEmail === curEmail);
+    }
+
+    function openTemplateViewer(templateId, opts) {
+      const options = opts || {};
+      const tpl = options.customTemplate || state.templates.find((x) => x.id === templateId);
       if (!tpl) return;
 
       viewerState.template = tpl;
-      viewerState.mode = 'preview';
+      viewerState.mode = options.startInEdit ? 'edit' : 'preview';
       viewerState.selectedEl = null;
+      viewerState.editingLink = options.editingLink || null;
+      viewerState.activeDraftId = options.draftId || null;
 
+      const disc = getDiscountPercent(tpl);
+      const finalPrice = getFinalPrice(tpl);
       document.getElementById('viewer-title').textContent = tpl.title;
-      document.getElementById('viewer-price-chip').textContent = formatKS(tpl.price);
+      document.getElementById('viewer-price-chip').textContent = disc > 0 ? `${formatKS(finalPrice)} (-${disc}%)` : formatKS(finalPrice);
       document.getElementById('template-viewer').classList.remove('hidden');
       document.getElementById('inline-edit-drawer').classList.add('hidden');
 
-      document.getElementById('viewer-iframe').srcdoc = tpl.html || '';
+      const iframe = document.getElementById('viewer-iframe');
+      iframe.onload = () => {
+        if (viewerState.mode === 'edit') {
+          setViewerEditMode(true);
+        }
+      };
+      iframe.srcdoc = options.overrideHtml || tpl.html || '';
+
+      // Show "Resume Draft" pill if a saved draft exists for this template and we're not already resuming one
+      const resumeBtn = document.getElementById('btn-resume-tpl-draft');
+      const existingDraft = !options.draftId && !options.editingLink
+        ? getVisibleDrafts().find((d) => d.templateId === tpl.id && !d.editingSlug)
+        : null;
+      if (resumeBtn) {
+        if (existingDraft) {
+          resumeBtn.setAttribute('data-draft-id', existingDraft.id);
+          resumeBtn.classList.remove('hidden');
+        } else {
+          resumeBtn.classList.add('hidden');
+        }
+      }
+
       updateViewerModeUI();
       lucide.createIcons();
     }
 
     function closeTemplateViewer() {
-      document.getElementById('viewer-iframe').srcdoc = 'about:blank';
+      const iframe = document.getElementById('viewer-iframe');
+      iframe.onload = null;
+      iframe.srcdoc = 'about:blank';
       document.getElementById('template-viewer').classList.add('hidden');
       document.getElementById('inline-edit-drawer').classList.add('hidden');
+      const resumeBtn = document.getElementById('btn-resume-tpl-draft');
+      if (resumeBtn) resumeBtn.classList.add('hidden');
       viewerState.template = null;
       viewerState.selectedEl = null;
+      viewerState.editingLink = null;
+      viewerState.activeDraftId = null;
       viewerState.mode = 'preview';
     }
 
     function updateViewerModeUI() {
       const isEdit = viewerState.mode === 'edit';
+      const isReEdit = !!viewerState.editingLink;
       const badge = document.getElementById('viewer-mode-badge');
-      badge.textContent = isEdit ? 'Edit Mode' : 'Preview Mode';
-      badge.className = isEdit
+      badge.textContent = isReEdit ? 'Re-Edit Link' : isEdit ? 'Edit Mode' : 'Preview Mode';
+      badge.className = isReEdit
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-800 shrink-0'
+        : isEdit
         ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-800 shrink-0'
         : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-600/15 text-blue-700 shrink-0';
+
+      const genLabel = document.getElementById('btn-viewer-generate-link-label');
+      if (genLabel) genLabel.textContent = isReEdit ? 'Link ပြန်သိမ်း' : t('generate_link');
 
       document.getElementById('viewer-edit-hint').classList.toggle('hidden', !isEdit);
       document.getElementById('viewer-preview-dock').classList.toggle('hidden', isEdit);
       document.getElementById('viewer-edit-dock').classList.toggle('hidden', !isEdit);
       if (!isEdit) document.getElementById('inline-edit-drawer').classList.add('hidden');
+    }
+
+    function saveCurrentDraft() {
+      if (!viewerState.template) return;
+      const htmlContent = captureEditedHtml();
+      const ownerEmail = state.currentUser ? state.currentUser.email : 'guest';
+      const nowIso = new Date().toISOString();
+      const draftId = viewerState.activeDraftId || ('draft-' + Date.now());
+      const draftObj = {
+        id: draftId,
+        templateId: viewerState.template.id,
+        title: viewerState.template.title,
+        category: viewerState.template.category || 'Other',
+        price: viewerState.template.price || 0,
+        discountPercent: viewerState.template.discountPercent || 0,
+        editDays: viewerState.template.editDays || 0,
+        editingSlug: viewerState.editingLink ? viewerState.editingLink.slug : '',
+        ownerEmail,
+        html: htmlContent,
+        updatedAt: nowIso
+      };
+      state.drafts = state.drafts.filter((d) => d.id !== draftId);
+      state.drafts.unshift(draftObj);
+      saveDraftsLocal(state.drafts);
+      viewerState.activeDraftId = draftId;
+      renderNavigation();
+      showToast('Draft ခနသိမ်းပြီးပါပြီ! နောက်ခါ Drafts tab မှ ဆက်ပြင်နိုင်ပါသည်', 'success');
+    }
+
+    function renderDraftsView() {
+      const visible = getVisibleDrafts();
+      const badge = document.getElementById('drafts-count-badge');
+      if (badge) badge.textContent = `${visible.length} Drafts`;
+      const container = document.getElementById('drafts-list');
+      if (!container) return;
+
+      if (visible.length === 0) {
+        container.innerHTML = `
+          <div class="glass rounded-3xl p-8 text-center md:col-span-2">
+            <p class="text-sm font-bold text-slate-700 mb-1">သိမ်းထားသော Draft မရှိသေးပါ</p>
+            <p class="text-xs text-slate-500">Template ပြင်နေစဉ် <strong>Draft သိမ်း</strong> ခလုပ်ကို နှိပ်ထားပါက နောက်ခါ ဒီနေရာမှ ဆက်ပြင်နိုင်ပါသည်။</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visible
+        .map((d) => {
+          const savedLabel = d.updatedAt ? new Date(d.updatedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+          <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3" data-draft-card="${escapeHtml(d.id)}">
+            <div class="link-preview-viewport cursor-pointer" data-resume-draft="${escapeHtml(d.id)}">
+              <iframe class="preview-iframe-scale" sandbox="allow-scripts" loading="lazy" title="${escapeHtml(d.title)}"></iframe>
+              <div class="preview-click-shield flex items-end justify-between p-2">
+                <span class="px-2 py-0.5 rounded-lg bg-amber-500/90 text-white text-[10px] font-bold">DRAFT</span>
+                ${d.editingSlug ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-600/90 text-white text-[10px] font-bold">/${escapeHtml(d.editingSlug)}/</span>` : ''}
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(d.title)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Draft</span>
+              </div>
+              <div class="text-[11px] text-slate-500">သိမ်းခဲ့သည့်အချိန်: ${escapeHtml(savedLabel)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-resume-draft="${escapeHtml(d.id)}" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                <span>ဆက်ပြင်မယ်</span>
+              </button>
+              <button type="button" data-delete-draft="${escapeHtml(d.id)}" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold transition" title="Delete Draft">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        })
+        .join('');
+
+      visible.forEach((d) => {
+        const card = container.querySelector(`[data-draft-card="${CSS.escape(d.id)}"]`);
+        if (card) {
+          const iframe = card.querySelector('iframe');
+          if (iframe) iframe.srcdoc = d.html || '';
+        }
+      });
+
+      container.querySelectorAll('[data-resume-draft]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const draft = state.drafts.find((x) => x.id === el.getAttribute('data-resume-draft'));
+          if (!draft) return;
+          const matchedTpl = state.templates.find((x) => x.id === draft.templateId) || {
+            id: draft.templateId,
+            title: draft.title,
+            category: draft.category || 'Other',
+            price: draft.price || 0,
+            discountPercent: draft.discountPercent || 0,
+            editDays: draft.editDays || 0,
+            html: draft.html
+          };
+          const matchedLink = draft.editingSlug ? state.publishedLinks.find((l) => l.slug === draft.editingSlug) : null;
+          openTemplateViewer(matchedTpl.id, {
+            customTemplate: matchedTpl,
+            overrideHtml: draft.html,
+            startInEdit: true,
+            draftId: draft.id,
+            editingLink: matchedLink || null
+          });
+        });
+      });
+
+      container.querySelectorAll('[data-delete-draft]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-draft');
+          state.drafts = state.drafts.filter((x) => x.id !== id);
+          saveDraftsLocal(state.drafts);
+          renderNavigation();
+          renderDraftsView();
+          showToast('Draft ကို ဖျက်ပြီးပါပြီ', 'info');
+        });
+      });
+
+      requestAnimationFrame(scalePreviewIframes);
+      lucide.createIcons();
     }
 
     function setViewerEditMode(editing) {
@@ -1592,33 +1938,44 @@
 
       const ordered = visibleLinks.slice();
       container.innerHTML = ordered
-        .map(
-          (l) => `
+        .map((l) => {
+          const editInfo = getLinkEditStatus(l);
+          const canReEdit = editInfo.editable || u.role === 'owner' || u.role === 'admin';
+          return `
           <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3" data-link-card="${escapeHtml(l.id)}">
             <div class="link-preview-viewport cursor-pointer" data-open-link="${escapeHtml(l.id)}">
               <iframe class="preview-iframe-scale" sandbox="allow-scripts" loading="lazy" title="${escapeHtml(l.title)}"></iframe>
               <div class="preview-click-shield flex items-end justify-between p-2">
                 <span class="px-2 py-0.5 rounded-lg bg-emerald-600/90 text-white text-[10px] font-bold">LIVE PREVIEW</span>
+                <span class="px-2 py-0.5 rounded-lg ${editInfo.badgeClass} text-[10px] font-bold">${escapeHtml(editInfo.label)}</span>
               </div>
             </div>
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.title)}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ACTIVE</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">ACTIVE</span>
               </div>
               <a href="${escapeHtml(buildShareUrl(l.slug))}" target="_blank" rel="noopener noreferrer" class="block text-xs font-bold text-blue-600 hover:underline truncate">${escapeHtml(buildShareUrl(l.slug))}</a>
               <div class="text-[11px] text-slate-400">By ${escapeHtml(l.ownerEmail)} • ${escapeHtml(l.createdAt)}</div>
             </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-copy-link="${escapeHtml(l.id)}" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Copy Link</button>
-              <button type="button" data-open-link="${escapeHtml(l.id)}" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Preview</button>
-              <button type="button" data-dl-link="${escapeHtml(l.id)}" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition" title="Download HTML">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" data-copy-link="${escapeHtml(l.id)}" class="flex-1 py-2 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">Copy Link</button>
+              <button type="button" data-open-link="${escapeHtml(l.id)}" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Preview</button>
+              ${
+                canReEdit
+                  ? `<button type="button" data-reedit-link="${escapeHtml(l.id)}" class="py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center gap-1">
+                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      <span>ပြန်ပြင်မယ်</span>
+                    </button>`
+                  : ''
+              }
+              <button type="button" data-dl-link="${escapeHtml(l.id)}" class="px-2.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition" title="Download HTML">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           </div>
-        `
-        )
+        `;
+        })
         .join('');
 
       ordered.forEach((l) => {
@@ -1640,6 +1997,34 @@
         el.addEventListener('click', () => {
           const item = state.publishedLinks.find((x) => x.id === el.getAttribute('data-open-link'));
           if (item) openPublishedLink(item);
+        });
+      });
+
+      container.querySelectorAll('[data-reedit-link]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.publishedLinks.find((x) => x.id === btn.getAttribute('data-reedit-link'));
+          if (!item) return;
+          const editInfo = getLinkEditStatus(item);
+          const isStaff = state.currentUser && (state.currentUser.role === 'owner' || state.currentUser.role === 'admin');
+          if (!editInfo.editable && !isStaff) {
+            showToast('ဤ Link ၏ ပြန်ပြင်နိုင်သည့်ရက် ကုန်ဆုံးသွားပါပြီ', 'error');
+            return;
+          }
+          const matchedTpl = state.templates.find((x) => x.id === item.templateId) || {
+            id: item.templateId || item.id,
+            title: item.title,
+            category: 'Other',
+            price: 0,
+            discountPercent: 0,
+            editDays: item.editDays || 0,
+            html: item.html
+          };
+          openTemplateViewer(matchedTpl.id, {
+            customTemplate: matchedTpl,
+            overrideHtml: item.html,
+            startInEdit: true,
+            editingLink: item
+          });
         });
       });
 
@@ -1849,12 +2234,65 @@
         renderStorefront();
       });
 
-      // Owner HTML Upload Modal
+      const populateUploadCategories = (selectedCat) => {
+        const sel = document.getElementById('upload-category');
+        if (!sel) return;
+        const cats = Array.from(new Set([...DEFAULT_CATEGORIES, ...state.categories]));
+        state.categories = cats;
+        sel.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (selectedCat && cats.includes(selectedCat)) {
+          sel.value = selectedCat;
+        }
+      };
+
+      const saveCategoryToCloudAndLocal = async (newCat) => {
+        const clean = String(newCat || '').trim();
+        if (!clean) return '';
+        if (!state.categories.includes(clean)) {
+          state.categories.push(clean);
+          saveCategoriesLocal(state.categories);
+          if (fbDb) {
+            try {
+              await fbDb.collection('store_settings').doc('categories').set({ list: state.categories }, { merge: true });
+            } catch (e) {}
+          }
+        }
+        populateUploadCategories(clean);
+        return clean;
+      };
+
+      const updateUploadPricePreview = () => {
+        const price = Math.max(0, Number(document.getElementById('upload-price').value) || 0);
+        const disc = Math.min(100, Math.max(0, Math.round(Number(document.getElementById('upload-discount').value) || 0)));
+        const finalPrice = Math.max(0, Math.round(price * (1 - disc / 100)));
+        const outEl = document.getElementById('upload-final-price-text');
+        if (!outEl) return;
+        outEl.textContent = disc > 0
+          ? `${formatKS(price)} → ${formatKS(finalPrice)} (-${disc}%)`
+          : formatKS(finalPrice);
+      };
+
+      const highlightQuickDaysBtn = (val) => {
+        document.querySelectorAll('.quick-days-btn').forEach((b) => {
+          const active = Number(b.getAttribute('data-quick-days')) === Number(val);
+          b.className = active
+            ? 'quick-days-btn px-2.5 py-1.5 rounded-lg bg-blue-600 text-white border border-blue-600 text-[11px] font-bold transition'
+            : 'quick-days-btn px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-blue-50 text-[11px] font-bold text-slate-700 transition';
+        });
+      };
+
+      // Owner & Admin HTML Upload Modal
       const openUpload = () => {
         viewerState.pendingUploadFiles = [];
         document.getElementById('html-file-input').value = '';
         document.getElementById('upload-title').value = '';
+        document.getElementById('upload-discount').value = '0';
+        document.getElementById('upload-edit-days').value = '7';
+        document.getElementById('upload-new-category').value = '';
         document.getElementById('selected-files-preview').classList.add('hidden');
+        populateUploadCategories();
+        updateUploadPricePreview();
+        highlightQuickDaysBtn(7);
         document.getElementById('upload-modal').classList.remove('hidden');
         lucide.createIcons();
       };
@@ -1863,6 +2301,27 @@
       document.getElementById('header-upload-btn').addEventListener('click', openUpload);
       document.getElementById('close-upload-modal').addEventListener('click', closeUpload);
       document.getElementById('cancel-upload-btn').addEventListener('click', closeUpload);
+      document.getElementById('upload-price').addEventListener('input', updateUploadPricePreview);
+      document.getElementById('upload-discount').addEventListener('input', updateUploadPricePreview);
+      document.getElementById('upload-edit-days').addEventListener('input', (e) => highlightQuickDaysBtn(e.target.value));
+      document.querySelectorAll('.quick-days-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.getAttribute('data-quick-days');
+          document.getElementById('upload-edit-days').value = v;
+          highlightQuickDaysBtn(v);
+        });
+      });
+      document.getElementById('add-category-btn').addEventListener('click', async () => {
+        const input = document.getElementById('upload-new-category');
+        const val = input.value.trim();
+        if (!val) {
+          showToast('Category အမည် ရိုက်ထည့်ပေးပါ', 'info');
+          return;
+        }
+        await saveCategoryToCloudAndLocal(val);
+        input.value = '';
+        showToast(`"${val}" Category ကို သိမ်းပြီးပါပြီ (နောက်ခါ ထပ်ရိုက်စရာမလိုပါ)`, 'success');
+      });
 
       const handleFiles = (fileList) => {
         const htmlFiles = Array.from(fileList).filter((f) => /\.html?$/i.test(f.name));
@@ -1910,8 +2369,8 @@
 
       document.getElementById('upload-html-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!state.currentUser || state.currentUser.role !== 'owner') {
-          showToast('Owner တစ်ဦးတည်းသာ HTML တင်နိုင်ပါသည်', 'error');
+        if (!state.currentUser || (state.currentUser.role !== 'owner' && state.currentUser.role !== 'admin')) {
+          showToast('Owner သို့မဟုတ် Admin သာ HTML တင်နိုင်ပါသည်', 'error');
           return;
         }
         if (viewerState.pendingUploadFiles.length === 0) {
@@ -1923,8 +2382,13 @@
         submitBtn.textContent = 'Uploading...';
 
         const customTitle = document.getElementById('upload-title').value.trim();
-        const price = Number(document.getElementById('upload-price').value) || 0;
-        const category = document.getElementById('upload-category').value;
+        const price = Math.max(0, Number(document.getElementById('upload-price').value) || 0);
+        const discountPercent = Math.min(100, Math.max(0, Math.round(Number(document.getElementById('upload-discount').value) || 0)));
+        const editDays = Math.max(0, Math.round(Number(document.getElementById('upload-edit-days').value) || 0));
+        const newCatTyped = document.getElementById('upload-new-category').value.trim();
+        const category = newCatTyped
+          ? await saveCategoryToCloudAndLocal(newCatTyped)
+          : (document.getElementById('upload-category').value || 'Other');
 
         let okCount = 0;
         for (let idx = 0; idx < viewerState.pendingUploadFiles.length; idx++) {
@@ -1934,6 +2398,8 @@
             title: viewerState.pendingUploadFiles.length === 1 && customTitle ? customTitle : f.title,
             category,
             price,
+            discountPercent,
+            editDays,
             html: f.html,
             uploadedBy: state.currentUser.email,
             createdAt: new Date().toISOString()
@@ -1955,11 +2421,24 @@
         );
       });
 
-      // Template Viewer Bottom Dock: Order | Edit | Close
+      // Template Viewer Bottom Dock: Order | Edit | Close + Draft Save
       document.getElementById('btn-viewer-close').addEventListener('click', closeTemplateViewer);
       document.getElementById('btn-viewer-edit-close').addEventListener('click', closeTemplateViewer);
       document.getElementById('btn-viewer-edit').addEventListener('click', () => setViewerEditMode(true));
       document.getElementById('btn-viewer-back-preview').addEventListener('click', () => setViewerEditMode(false));
+      document.getElementById('btn-viewer-save-draft').addEventListener('click', saveCurrentDraft);
+      document.getElementById('btn-resume-tpl-draft').addEventListener('click', (e) => {
+        const draftId = e.currentTarget.getAttribute('data-draft-id');
+        const draft = state.drafts.find((x) => x.id === draftId);
+        if (!draft || !viewerState.template) return;
+        openTemplateViewer(viewerState.template.id, {
+          customTemplate: viewerState.template,
+          overrideHtml: draft.html,
+          startInEdit: true,
+          draftId: draft.id
+        });
+        showToast('သိမ်းထားသော Draft မှ ပြန်ဖွင့်ပေးပါပြီ', 'info');
+      });
 
       // Inline Edit Drawer Controls
       document.getElementById('close-inline-drawer').addEventListener('click', () => {
@@ -1987,8 +2466,12 @@
       // Order Modal
       const openOrderModal = () => {
         if (!viewerState.template) return;
+        const disc = getDiscountPercent(viewerState.template);
+        const finalPrice = getFinalPrice(viewerState.template);
         document.getElementById('order-tpl-title').textContent = viewerState.template.title;
-        document.getElementById('order-tpl-price').textContent = formatKS(viewerState.template.price);
+        document.getElementById('order-tpl-price').innerHTML = disc > 0
+          ? `<span>${formatKS(finalPrice)}</span> <span class="text-[11px] text-slate-400 line-through font-normal">${formatKS(viewerState.template.price)}</span> <span class="text-[10px] text-rose-600">-${disc}%</span>`
+          : formatKS(finalPrice);
         document.getElementById('order-customer-name').value = state.currentUser ? state.currentUser.name : '';
         document.getElementById('order-note').value = '';
         document.getElementById('order-modal').classList.remove('hidden');
@@ -2013,7 +2496,9 @@
           id: 'ord-' + Date.now(),
           templateId: viewerState.template.id,
           templateTitle: viewerState.template.title,
-          price: viewerState.template.price,
+          price: getFinalPrice(viewerState.template),
+          originalPrice: viewerState.template.price || 0,
+          discountPercent: getDiscountPercent(viewerState.template),
           customerEmail: state.currentUser.email,
           customerName: document.getElementById('order-customer-name').value.trim(),
           note: document.getElementById('order-note').value.trim(),
@@ -2035,8 +2520,15 @@
         document.getElementById('generated-link-result').classList.add('hidden');
         document.getElementById('link-modal').classList.remove('hidden');
 
-        const cleanSlug = generateRandomSlug(9);
+        const isReEdit = !!viewerState.editingLink;
+        const cleanSlug = isReEdit ? viewerState.editingLink.slug : generateRandomSlug(9);
         const editedHtml = captureEditedHtml();
+        const tplEditDays = isReEdit
+          ? (Number(viewerState.editingLink.editDays) || 0)
+          : (Number(viewerState.template.editDays) || 0);
+        const editDeadlineAt = isReEdit
+          ? (viewerState.editingLink.editDeadlineAt || '')
+          : (tplEditDays > 0 ? new Date(Date.now() + tplEditDays * 86400000).toISOString() : '');
 
         const newLink = {
           id: cleanSlug,
@@ -2044,9 +2536,14 @@
           templateId: viewerState.template.id,
           title: viewerState.template.title,
           html: editedHtml,
-          ownerEmail: state.currentUser.email,
-          ownerTelegramChatId: state.currentUser.telegramChatId || '',
-          createdAt: new Date().toISOString().slice(0, 10)
+          ownerEmail: isReEdit ? (viewerState.editingLink.ownerEmail || state.currentUser.email) : state.currentUser.email,
+          ownerTelegramChatId: isReEdit
+            ? (viewerState.editingLink.ownerTelegramChatId || state.currentUser.telegramChatId || '')
+            : (state.currentUser.telegramChatId || ''),
+          editDays: tplEditDays,
+          editDeadlineAt,
+          createdAt: isReEdit ? (viewerState.editingLink.createdAt || new Date().toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10),
+          updatedAt: new Date().toISOString()
         };
 
         const cloudRes = await saveDocWithChunks('published_links', cleanSlug, newLink);
