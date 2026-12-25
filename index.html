@@ -568,19 +568,10 @@
         </button>
       </div>
 
-      <form id="generate-link-form" class="space-y-3.5">
-        <div>
-          <label for="link-slug-input" class="block text-xs font-semibold text-slate-600 mb-1">Link အမည် (Custom Slug)</label>
-          <div class="flex items-center rounded-xl bg-white border border-slate-200 overflow-hidden focus-within:ring-2 focus-within:ring-blue-500/35">
-            <span class="px-2.5 py-2.5 bg-slate-50 border-r border-slate-200 text-[11px] font-semibold text-slate-500 shrink-0">https://epostcard.github.io/</span>
-            <input id="link-slug-input" type="text" required class="flex-1 min-w-0 px-2 py-2.5 text-sm text-slate-900 focus:outline-none" placeholder="my-card-2026" />
-            <span class="px-2 py-2.5 bg-slate-50 border-l border-slate-200 text-xs font-bold text-slate-400">/</span>
-          </div>
-        </div>
-        <button id="submit-generate-link-btn" type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-lg shadow-blue-600/25 transition">
-          Link ဖန်တီးမယ်
-        </button>
-      </form>
+      <div id="link-generating-state" class="py-8 text-center space-y-3">
+        <div class="w-9 h-9 rounded-full border-3 border-blue-200 border-t-blue-600 animate-spin mx-auto"></div>
+        <p class="text-xs font-bold text-slate-600">Random Link ဖန်တီးပြီး Firebase တွင် သိမ်းနေပါသည်...</p>
+      </div>
 
       <div id="generated-link-result" class="hidden space-y-3.5">
         <div id="link-cloud-status" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
@@ -597,20 +588,10 @@
         </div>
 
         <div>
-          <div class="text-[11px] font-bold text-slate-500 mb-1">Share Link (epostcard.github.io)</div>
+          <div class="text-[11px] font-bold text-slate-500 mb-1">Share Link</div>
           <div class="p-2.5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-            <a id="generated-url-text" href="https://epostcard.github.io/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline truncate">https://epostcard.github.io/slug/</a>
+            <a id="generated-url-text" href="https://epostcard.github.io/" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-700 hover:underline truncate">https://epostcard.github.io/xxxxxxxxx/</a>
             <button id="copy-generated-link-btn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0 transition">
-              Copy
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <div class="text-[11px] font-bold text-slate-500 mb-1">Preview Link</div>
-          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-            <a id="generated-preview-url-text" href="https://epostcard.github.io/" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-700 hover:underline truncate">https://epostcard.github.io/?preview=slug</a>
-            <button id="copy-preview-link-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0 transition">
               Copy
             </button>
           </div>
@@ -674,8 +655,13 @@
       return `${APP_CONFIG.linkBase}/${slug}/`;
     }
 
-    function buildPreviewUrl(slug) {
-      return `${APP_CONFIG.linkBase}/?preview=${encodeURIComponent(slug)}`;
+    function generateRandomSlug(len = 9) {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let out = '';
+      for (let i = 0; i < len; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return out;
     }
 
     // ==================== STATE ====================
@@ -1944,41 +1930,14 @@
         showToast('Order တင်ပြီးပါပြီ! Orders tab တွင် ကြည့်နိုင်ပါသည်', 'success');
       });
 
-      // Generate Shareable Link Modal
-      const openLinkModal = () => {
-        if (!viewerState.template) return;
-        const baseSlug = viewerState.template.title
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '');
-        const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-        document.getElementById('link-slug-input').value = `${baseSlug || 'card'}-${randomSuffix}`;
-        document.getElementById('generate-link-form').classList.remove('hidden');
+      // Instant Random Shareable Link Generator (no custom slug input, no /?preview=)
+      const generateInstantRandomLink = async () => {
+        if (!viewerState.template || !state.currentUser) return;
+        document.getElementById('link-generating-state').classList.remove('hidden');
         document.getElementById('generated-link-result').classList.add('hidden');
         document.getElementById('link-modal').classList.remove('hidden');
-        lucide.createIcons();
-      };
-      const closeLinkModal = () => document.getElementById('link-modal').classList.add('hidden');
 
-      document.getElementById('btn-viewer-generate-link').addEventListener('click', () => {
-        if (!state.currentUser) {
-          showToast('Link ထုတ်ရန် Gmail Login အရင်ဝင်ပေးပါ', 'info');
-          openLoginModal(openLinkModal);
-          return;
-        }
-        openLinkModal();
-      });
-      document.getElementById('close-link-modal').addEventListener('click', closeLinkModal);
-
-      document.getElementById('generate-link-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!state.currentUser) return;
-        const btn = document.getElementById('submit-generate-link-btn');
-        btn.disabled = true;
-        btn.textContent = 'Saving to Firebase...';
-
-        const rawSlug = document.getElementById('link-slug-input').value.trim().toLowerCase();
-        const cleanSlug = rawSlug.replace(/[^a-z0-9-_]/g, '-') || 'card-' + Date.now();
+        const cleanSlug = generateRandomSlug(9);
         const editedHtml = captureEditedHtml();
 
         const newLink = {
@@ -1997,9 +1956,6 @@
         state.publishedLinks.unshift(newLink);
         viewerState.lastGeneratedLink = newLink;
 
-        btn.disabled = false;
-        btn.textContent = 'Link ဖန်တီးမယ်';
-
         const statusBox = document.getElementById('link-cloud-status');
         if (cloudRes.ok) {
           statusBox.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2';
@@ -2010,23 +1966,27 @@
         }
 
         const shareUrl = buildShareUrl(cleanSlug);
-        const previewUrl = buildPreviewUrl(cleanSlug);
-
         const urlEl = document.getElementById('generated-url-text');
         urlEl.textContent = shareUrl;
         urlEl.href = shareUrl;
 
-        const prevEl = document.getElementById('generated-preview-url-text');
-        prevEl.textContent = previewUrl;
-        prevEl.href = previewUrl;
-
         document.getElementById('modal-live-preview-iframe').srcdoc = editedHtml;
-
-        document.getElementById('generate-link-form').classList.add('hidden');
+        document.getElementById('link-generating-state').classList.add('hidden');
         document.getElementById('generated-link-result').classList.remove('hidden');
         requestAnimationFrame(scalePreviewIframes);
         lucide.createIcons();
+      };
+      const closeLinkModal = () => document.getElementById('link-modal').classList.add('hidden');
+
+      document.getElementById('btn-viewer-generate-link').addEventListener('click', () => {
+        if (!state.currentUser) {
+          showToast('Link ထုတ်ရန် Gmail Login အရင်ဝင်ပေးပါ', 'info');
+          openLoginModal(generateInstantRandomLink);
+          return;
+        }
+        generateInstantRandomLink();
       });
+      document.getElementById('close-link-modal').addEventListener('click', closeLinkModal);
 
       document.getElementById('modal-live-preview-box').addEventListener('click', () => {
         if (!viewerState.lastGeneratedLink) return;
@@ -2037,10 +1997,6 @@
       document.getElementById('copy-generated-link-btn').addEventListener('click', (e) => {
         if (!viewerState.lastGeneratedLink) return;
         copyText(buildShareUrl(viewerState.lastGeneratedLink.slug), e.currentTarget);
-      });
-      document.getElementById('copy-preview-link-btn').addEventListener('click', (e) => {
-        if (!viewerState.lastGeneratedLink) return;
-        copyText(buildPreviewUrl(viewerState.lastGeneratedLink.slug), e.currentTarget);
       });
       document.getElementById('open-generated-link-btn').addEventListener('click', () => {
         if (!viewerState.lastGeneratedLink) return;
