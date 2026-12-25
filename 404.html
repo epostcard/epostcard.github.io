@@ -98,12 +98,76 @@
     }
     const db = firebase.firestore();
 
+    let loadedCardMeta = null;
+    let tgSettings = null;
+    let answerSent = false;
+
     function getSlugFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('preview')) return params.get('preview').trim();
       const parts = window.location.pathname.split('/').filter(Boolean);
       return parts.length > 0 ? decodeURIComponent(parts[parts.length - 1]).trim() : '';
     }
+
+    function formatMyanmarTime() {
+      try {
+        return new Date().toLocaleString('en-GB', {
+          timeZone: 'Asia/Yangon',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        }) + ' (MMT)';
+      } catch (e) {
+        return new Date().toISOString();
+      }
+    }
+
+    async function sendTelegramNotification(payload) {
+      if (answerSent && !payload.allowMultiple) return;
+      if (!loadedCardMeta || !loadedCardMeta.ownerTelegramChatId) return;
+      if (!tgSettings || (!tgSettings.botToken && !tgSettings.relayUrl)) return;
+
+      answerSent = true;
+      const chatId = String(loadedCardMeta.ownerTelegramChatId);
+      const noClicks = Number(payload.noClicks) || 0;
+      const answerText = payload.answer || 'Yes';
+      const title = payload.cardTitle || loadedCardMeta.title || 'Epostcard';
+
+      const msg = [
+        '💌 Epostcard အဖြေရောက်ပါပြီ!',
+        `📌 Card: ${title}`,
+        `✅ အဖြေ: ${answerText}`,
+        `🙅‍♂️ No နှိပ်ခဲ့သည့်အကြိမ်: ${noClicks} ကြိမ်`,
+        `🕒 အချိန်: ${formatMyanmarTime()}`,
+        `🔗 Link: ${window.location.href}`
+      ].join('\n');
+
+      const token = (tgSettings.botToken || '').trim();
+      const relay = (tgSettings.relayUrl || '').trim().replace(/\/$/, '');
+      const url = relay
+        ? `${relay}/bot${token}/sendMessage`
+        : `https://api.telegram.org/bot${token}/sendMessage`;
+
+      try {
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 6000);
+        await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, text: msg }),
+          signal: controller.signal
+        });
+      } catch (e) {
+        // Silent background fail so recipient experience is never blocked
+      }
+    }
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'CRUSH_ANSWER') {
+        sendTelegramNotification(e.data);
+      }
+    });
 
     async function loadHtmlFromDoc(slug, data) {
       if (!data.isChunked) return data.html || '';
@@ -130,7 +194,13 @@
       }
 
       try {
-        const doc = await db.collection('published_links').doc(slug).get();
+        const [doc, tgSnap] = await Promise.all([
+          db.collection('published_links').doc(slug).get(),
+          db.collection('store_settings').doc('telegram').get().catch(() => null)
+        ]);
+
+        if (tgSnap && tgSnap.exists) tgSettings = tgSnap.data();
+
         if (!doc.exists) {
           spin.style.display = 'none';
           statusEl.textContent = 'Link ကို ရှာမတွေ့ပါ ("' + slug + '")';
@@ -141,6 +211,7 @@
         }
 
         const data = doc.data();
+        loadedCardMeta = data;
         const html = await loadHtmlFromDoc(slug, data);
         if (!html) {
           spin.style.display = 'none';
